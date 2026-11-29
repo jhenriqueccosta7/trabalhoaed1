@@ -48,9 +48,6 @@ void *pilha_topo(const t_pilha *p) {
    return lse_primeiro(p->lista);
 }
 
-static bool pilha_vazia(const t_pilha* p) {
-    return (p->altura == 0);
-}
 void pilha_destruir(t_pilha *p, t_pilha_destruir_carga destruir_carga) { 
     if (p==NULL)
         return;
