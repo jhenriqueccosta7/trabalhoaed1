@@ -1,5 +1,5 @@
 # Checklist M06
-- [ ] Checkpoint antes da instalação.
+- [X] Checkpoint antes da instalação.
 - [ ] Tipo opaco e composição com LSE.
 - [ ] Criação trata falha parcial.
 - [ ] LIFO, topo não destrutivo, vazio e NULL.

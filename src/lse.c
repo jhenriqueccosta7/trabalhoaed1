@@ -61,7 +61,7 @@ int lse_inserir_inicio(t_lse *lista, void *carga) {
     lista->tamanho++;
     return 1;
 }
-/* TODO M04, OIIIIE(TEST)*/
+/* TODO M04 */
 int lse_inserir_fim(t_lse *lista, void *carga) {
     if (lista == NULL) return 0;
 
