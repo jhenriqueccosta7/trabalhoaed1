@@ -18,6 +18,11 @@
 | T15 | M05 | lse_inserir_ordenado (estabilidade) | `musica_t` com ids 10, 10, 5, 10 | ordem 5, 10 (primeira), 10 (segunda), 10 (terceira) | conforme esperado | passou |
 | T16 | M05 | lse_inserir_ordenado | `lista == NULL` e `comparar == NULL` | retorno `0` e lista inalterada | retorno `0`; tamanho preservado | passou |
 | T17 | M05 | lse_remover + lse_inserir_ordenado | remover 20 de 10, 20, 30 e reinserir | 20 volta para o meio; tamanho 3 | conforme esperado | passou |
+| T18 | M06 | pilha_criar / topo / desempilhar / empilhar | pilha vazia; empilhar a, b; topo 2x; desempilhar; empilhar c; esvaziar; reutilizar | `NULL` na vazia; topo `&b` duas vezes; saída b, c, a; `NULL` ao esvaziar; reuso com topo `&a` | conforme esperado | passou |
+| T19 | M06 | instâncias independentes | duas pilhas com structs diferentes | operar em `p` não altera `q` | `&a` sai de `p`; topo de `q` continua `&b` | passou |
+| T20 | M06 | pilha_destruir (propriedade) | 3 inteiros no heap; desempilhar um e liberá-lo; destruir com callback; destruir pilha vazia com callback | callback 2 vezes (não para a carga desempilhada); 0 vezes na vazia | `liberadas == 2` nos dois casos | passou |
+| T21 | M06 | todas as operações da pilha | `pilha == NULL` | `0`/`NULL`; destruir sem efeito | retornos defensivos confirmados | passou |
+| T22 | M06 | intercalação (teste próprio) | empilhar a, b, c; topo 2x; desempilhar; topo; empilhar d; esvaziar | topo `&c`, `&c`; sai `&c`; topo `&b`; topo `&d`; saída d, b, a; `NULL` no fim | conforme esperado | passou |
  
 ## Casos-limite
 - **Estrutura vazia:** `lse_tamanho` retorna `0`; `lse_primeiro`, `lse_remover_inicio`, `lse_buscar` e `lse_remover` retornam `NULL`; `lse_percorrer` não chama o callback.
@@ -25,6 +30,7 @@
 - **Chave inexistente:** `lse_buscar` e `lse_remover` percorrem até `NULL` e retornam `NULL`, sem alterar a lista nem o `tamanho`.
 - **Chave duplicada:** `lse_remover` para no primeiro nó correspondente, então remove apenas a primeira ocorrência.
 - **Falha de alocação (discutir estratégia de simulação):** `lse_criar`, `lse_inserir_inicio` e `lse_inserir_fim` verificam o retorno de `malloc` e retornam `NULL`/`0` sem alterar a lista. Uma forma de simular a falha seria um *wrapper* de `malloc` que falha após N chamadas, ou limitar a memória do processo com `ulimit -v`.
+- **Pilha (M06):** em pilha vazia, `pilha_topo` e `pilha_desempilhar` retornam `NULL`; destruir pilha vazia com callback não chama o callback. Cargas `NULL` não são usadas, pois seriam indistinguíveis de pilha vazia.
 ## Memória
 - **Compilação e execução:** `make test_missoes` (gcc com `-std=c11 -Wall -Wextra -Wpedantic -g -Iinclude`).
 - **Verificação de memória:** os testes foram compilados com AddressSanitizer, por exemplo:
@@ -35,3 +41,4 @@
   2. Funções da M04 abortavam com `assert(lista != NULL)` quando recebiam lista nula; trocamos por retorno defensivo (`0`/`NULL`), conforme o contrato da missão.
   3. `lse_buscar` e `lse_remover` não verificavam `comparar == NULL`, o que causaria falha de segmentação; incluímos a verificação.
   4. M05: `lse_inserir_ordenado` precisou de correção no religamento dos ponteiros; após o ajuste, T14 a T17 passaram e a regressão M03/M04 continuou aprovada.
+  5. M06: definição duplicada de `pilha_vazia` em `pilha.c` impedia a compilação; removida. Após o ajuste, T18 a T22 passaram e a regressão M02–M05 continuou aprovada; AddressSanitizer limpo em `test_m06` (`gcc -std=c11 -g -fsanitize=address,undefined -Iinclude missoes/M06/test_m06.c src/pilha.c src/lse.c`).

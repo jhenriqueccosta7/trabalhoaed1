@@ -46,3 +46,24 @@ MiniPlayer → (LSE, Pilha, Fila) → LSE → t_elem interno.
 - **Estabilidade:** como o laço usa `<= 0`, ele passa por todos os elementos com chave igual e o novo elemento entra **depois** deles, preservando a ordem de chegada.
 - **Comparador genérico:** `t_lse_comparador` decide a ordem; `lse.c` não conhece `t_musica`. Para ordenar por título, duração ou `id` basta trocar o callback, sem alterar a lista.
 - **Complexidade:** tempo O(n) no pior caso (inserção no fim ou percurso até a posição); O(1) no melhor caso (lista vazia ou inserção no início). Espaço O(1) extra além do nó alocado.
+## Missão M06 — TAD Pilha por composição
+- **Relação de composição:** `t_pilha` *tem uma* `t_lse` (`struct pilha { t_lse *lista; ... }`, privada em `src/pilha.c`). A pilha não reimplementa encadeamento: cada operação delega à interface pública de `lse.h` e nunca acessa `t_elem` nem os campos de `t_lse`, nem inclui `lse.c`. O topo da pilha é o `inicio` da lista.
+- **Mapeamento das operações:**
+  | Pilha | Delegação | Complexidade |
+  |---|---|---|
+  | `pilha_criar` | `lse_criar` | O(1) |
+  | `pilha_empilhar` | `lse_inserir_inicio` | O(1) |
+  | `pilha_desempilhar` | `lse_remover_inicio` | O(1) |
+  | `pilha_topo` | `lse_primeiro` | O(1) |
+  | `pilha_destruir` | `lse_destruir` | O(n), sem contar o custo do callback |
+- **Desenho da Atividade 1** (topo à esquerda):
+  1. vazia: `topo -> NULL`
+  2. empilhar A, B, C: `topo -> [C] -> [B] -> [A] -> NULL`
+  3. `pilha_topo` retorna C; pilha inalterada: `[C] -> [B] -> [A]`
+  4. `pilha_desempilhar` retorna C: `topo -> [B] -> [A]`
+  5. empilhar D: `topo -> [D] -> [B] -> [A]`
+  - **Ordem de saída restante:** D, B, A.
+- **Por que operar no início?** Inserir e remover na cabeça de uma LSE só altera `inicio` e um `prox`, sem percurso: O(1). Remover no fim exigiria percorrer até o penúltimo nó para atualizar seu `prox`, O(n) mesmo com ponteiro `fim`, pois a lista é simplesmente encadeada.
+- **Propriedade das cargas:** a pilha não copia cargas; é dona apenas do descritor `t_pilha` e (via LSE) dos nós. No futuro histórico, as músicas pertencem à biblioteca, então o histórico será destruído com `pilha_destruir(h, NULL)`, liberando só nós e descritor. Um callback só deve ser passado quando a pilha tiver propriedade exclusiva das cargas; caso contrário haveria *double free* na biblioteca.
+- **Composição × duplicação:** compor reaproveita código já testado (M02–M05), mantém um único ponto de correção do encadeamento e preserva o encapsulamento. Duplicar copiaria a lógica de nós para `pilha.c`, multiplicando bugs e manutenção.
+- **Contador `altura`:** a struct guarda também `altura`, atualizada apenas após sucesso de `lse_inserir_inicio`/`lse_remover_inicio`. Ele não acessa a representação da LSE e serve apenas para o teste de vazio em O(1) (`pilha_vazia`, função estática). Observamos que a informação equivale a `lse_tamanho`; a simplificação para `struct pilha { t_lse *lista; }` fica registrada como possível ajuste.

@@ -127,3 +127,39 @@ Nas funções defensivas, a seção "Pré-condições" indica "Nenhuma", e o com
 - **Complexidade:** O(n) de tempo e O(1) de espaço extra.
 - **Invariantes:** `inicio` aponta para o menor elemento (ou `NULL` se vazia); nenhum nó fica inacessível; não há ciclos; o último nó aponta para `NULL`.
 - **Testes:** `test_m05` (`teste_vazia_inicio_meio_fim`, `teste_duplicados_estaveis`, `teste_invalido_e_reinsercao`).
+
+---
+
+## Contratos — Missão M06 (`include/pilha.h`)
+Invariantes gerais: `pilha->lista != NULL` para toda pilha válida; o topo é o primeiro elemento da lista; `altura == lse_tamanho(pilha->lista)`. Cargas devem ser não nulas (`NULL` é ambíguo com "pilha vazia"); a pilha não as copia.
+### `t_pilha *pilha_criar(void)`
+- **Pós-condições:** Pilha vazia, com lista vazia própria.
+- **Valor de retorno:** Ponteiro para a nova pilha; `NULL` em falha.
+- **Memória:** Aloca `t_pilha` e, via `lse_criar`, o descritor da lista. Se `lse_criar` falhar, o `t_pilha` já alocado é liberado (sem vazamento em falha parcial).
+- **Complexidade:** O(1).
+- **Testes:** `test_m06` (todos os cenários).
+### `int pilha_empilhar(t_pilha *pilha, void *carga)`
+- **Pré-condições:** `carga != NULL` (convenção da missão, não validada). `pilha == NULL` é tratado defensivamente.
+- **Pós-condições:** Em sucesso, `carga` passa a ser o topo e a altura aumenta 1. Em falha, a pilha não muda.
+- **Valor de retorno:** `1` em sucesso; `0` se `pilha == NULL` ou se `lse_inserir_inicio` falhar.
+- **Memória:** Aloca um nó (na LSE); não copia a carga.
+- **Complexidade:** O(1).
+- **Testes:** `lifo`, `independentes`, `propriedade`, `invalidos`, `intercalacao`.
+### `void *pilha_desempilhar(t_pilha *pilha)`
+- **Pós-condições:** Se não vazia, remove o topo e a altura diminui 1.
+- **Valor de retorno:** Carga do topo; `NULL` se vazia ou `pilha == NULL`.
+- **Memória:** Libera só o nó; a carga **não** é liberada e volta ao chamador.
+- **Complexidade:** O(1).
+- **Testes:** `lifo`, `propriedade`, `invalidos`, `intercalacao`.
+### `void *pilha_topo(const t_pilha *pilha)`
+- **Pós-condições:** Pilha inalterada (consulta não destrutiva; chamadas repetidas retornam a mesma carga).
+- **Valor de retorno:** Carga do topo; `NULL` se vazia ou `pilha == NULL`.
+- **Memória:** Não aloca nem libera.
+- **Complexidade:** O(1).
+- **Testes:** `lifo`, `independentes`, `intercalacao`, `invalidos`.
+### `void pilha_destruir(t_pilha *pilha, void (*destruir_carga)(void *))`
+- **Pré-condições:** Se `destruir_carga != NULL`, cada carga restante deve ter propriedade exclusiva da pilha.
+- **Pós-condições:** Lista e descritor liberados; o ponteiro fica inválido. `pilha == NULL` não tem efeito.
+- **Memória:** Repassa o callback a `lse_destruir` (chamado uma vez por carga restante; nunca para cargas já desempilhadas) e libera o `t_pilha`. Com callback `NULL`, só nós e descritor são liberados (referências emprestadas, como o futuro histórico).
+- **Complexidade:** O(n), sem contar o custo do callback.
+- **Testes:** `propriedade` (callback chamado 2 vezes; 0 vezes em pilha vazia), `invalidos`.

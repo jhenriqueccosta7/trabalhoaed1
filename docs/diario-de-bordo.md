@@ -46,3 +46,17 @@
 - **Evidências de testes:** `make test_m05` -> `M05: todos os testes passaram.`; regressão `make test_m03` e `make test_m04` aprovada.
 - **Controle de versão:** checkpoint antes de iniciar (commit "Checkpoint inicial antes de implementar M05") e commit de conclusão da M05 com esta documentação.
 - **Próxima ação:** Implementar a pilha como especialização da LSE (M06 — 25/11).
+## Missão M06 — 25/11 (concluída em 29/11)
+- **Integrantes e papéis:** André Luís de Souza Justino (Implementação de `pilha.c` e teste de intercalação) e José Henrique da Cruz Costa (Revisão, documentação e checklist).
+- **Objetivo:** Implementar uma pilha genérica LIFO por composição com a LSE, preparando o histórico de reprodução.
+- **O que implementamos:** `pilha_criar`, `pilha_empilhar`, `pilha_desempilhar`, `pilha_topo` e `pilha_destruir` em `src/pilha.c`, delegando a `lse_criar`, `lse_inserir_inicio`, `lse_remover_inicio`, `lse_primeiro` e `lse_destruir`; teste próprio `intercalacao` em `missoes/M06/test_m06.c`.
+- **Decisão técnica e justificativa:** Topo = início da lista, para que empilhar, desempilhar e consultar sejam O(1). Em `pilha_criar`, a falha de `lse_criar` libera a pilha já alocada. Desempilhar devolve a carga sem liberá-la; destruir apenas repassa o callback opcional. Usamos um `typedef t_pilha_destruir_carga` em `pilha.h` (mesma assinatura do protótipo do kit) e um contador `altura` privado para o teste de vazio.
+- **Problema encontrado e solução:** A primeira versão tinha a função `pilha_vazia` definida duas vezes, gerando erro de compilação; removemos a duplicata (commit "M06: corrige definição duplicada de pilha_vazia").
+- **Reflexões da missão:**
+  - *Por que O(1)?* Inserir/remover no início só mexe em `inicio` e um `prox`. Remover no fim de uma LSE é O(n), pois é preciso achar o penúltimo nó.
+  - *Por que o topo não pode remover?* Consultar e alterar são operações diferentes: o chamador precisa poder olhar a música mais recente sem perdê-la do histórico, e chamadas repetidas devem dar o mesmo resultado.
+  - *Por que não liberar as músicas ao destruir o histórico?* Elas pertencem à biblioteca; liberá-las deixaria ponteiros pendentes e causaria *double free* quando a biblioteca fosse destruída.
+  - *Composição × duplicação:* a pilha usa a LSE pela interface pública, reaproveitando código testado; duplicar copiaria o encadeamento e espalharia a manutenção.
+- **Evidências de testes:** `make test_m06` -> `M06: todos os testes passaram.`; regressão `make test_missoes` -> M02 a M06 aprovadas; `test_pilha: OK`; AddressSanitizer sem erros nem vazamentos no `test_m06`.
+- **Controle de versão:** checkpoint "Checkpoint inicial da instalacao M06" antes de implementar e commit de conclusão da M06 com esta documentação.
+- **Próxima ação:** Integrar a pilha ao histórico do MiniPlayer (próxima missão).
