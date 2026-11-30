@@ -63,7 +63,7 @@ static void intercalacao(void) {
     assert(pilha_topo(p) == &b);  
     assert(pilha_empilhar(p, &d) == 1);
     assert(pilha_topo(p) == &d);
-      assert(pilha_desempilhar(p) == &d);
+    assert(pilha_desempilhar(p) == &d);
     assert(pilha_desempilhar(p) == &b);
     assert(pilha_desempilhar(p) == &a);
     assert(pilha_desempilhar(p) == NULL);
