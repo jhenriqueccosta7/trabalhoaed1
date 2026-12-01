@@ -4,6 +4,7 @@
 /* Representacao opaca: t_elem e campos de t_lse ficam em lse.c. */
 typedef struct lse t_lse;
 
+
 typedef void (*t_lse_destruir_carga)(void *carga);
 typedef void (*t_lse_visitar)(void *carga);
 typedef t_lse_visitar t_visitar;
