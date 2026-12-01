@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include "player.h"
 #include "musica.h"
+#include <stdlib.h>
 
 static void navegacao(void) {
     t_musica a={.id=1}, b={.id=2}, c={.id=3}, d={.id=4};
@@ -56,7 +57,36 @@ static void invalidos(void) {
     player_destruir(p);
     p=player_criar(); assert(p); player_destruir(p);
 }
+static void teste_proprio_ciclo_e_heap(void) {
+    /* Musicas no heap: se o player liberasse alguma, o free abaixo
+       seria um double free (detectado elo AddressSanitizer). */
+    t_musica *m1 = malloc(sizeof *m1);
+    t_musica *m2 = malloc(sizeof *m2);
+    assert(m1 && m2);
+    m1->id = 10;
+    m2->id = 20;
+
+    t_player *p = player_criar();
+    assert(p != NULL);
+
+    /* m1 -> m2 -> m1: a mesma musica em posicoes diferentes do historico */
+    assert(player_reproduzir(p, m1) == 1);
+    assert(player_reproduzir(p, m2) == 1);
+    assert(player_reproduzir(p, m1) == 1);
+    assert(player_atual(p) == m1);
+
+    /* Volta duas vezes: m2, depois m1; o historico fica vazio */
+    assert(player_anterior(p) == 1 && player_atual(p) == m2);
+    assert(player_anterior(p) == 1 && player_atual(p) == m1);
+    assert(player_anterior(p) == 0);
+
+    /* Destruir o player NAO deve destruir m1 nem m2 */
+    player_destruir(p);
+    assert(m1->id == 10 && m2->id == 20);
+    free(m1);
+    free(m2);
+}
 int main(void) {
-    navegacao(); independentes(); invalidos();
+    navegacao(); independentes(); invalidos(); teste_proprio_ciclo_e_heap();
     puts("M07: todos os testes passaram."); return 0;
 }
