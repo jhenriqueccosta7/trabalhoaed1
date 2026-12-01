@@ -23,6 +23,10 @@
 | T20 | M06 | pilha_destruir (propriedade) | 3 inteiros no heap; desempilhar um e liberá-lo; destruir com callback; destruir pilha vazia com callback | callback 2 vezes (não para a carga desempilhada); 0 vezes na vazia | `liberadas == 2` nos dois casos | passou |
 | T21 | M06 | todas as operações da pilha | `pilha == NULL` | `0`/`NULL`; destruir sem efeito | retornos defensivos confirmados | passou |
 | T22 | M06 | intercalação (teste próprio) | empilhar a, b, c; topo 2x; desempilhar; topo; empilhar d; esvaziar | topo `&c`, `&c`; sai `&c`; topo `&b`; topo `&d`; saída d, b, a; `NULL` no fim | conforme esperado | passou |
+| T23 | M07 | navegação e ramificação | reproduzir A, B, C; anterior/avançar até os limites; repetir B; reproduzir D | segue a tabela do enunciado; limites retornam 0; repetir B preserva o avanço; D esvazia o avanço; músicas intactas | conforme esperado | passou |
+| T24 | M07 | instâncias independentes | dois players `p` e `q`; destruir `p` | `q` mantém `&b` e histórico vazio | conforme esperado | passou |
+| T25 | M07 | entradas inválidas | player `NULL`, música `NULL`, destruir `NULL` | `0`/`NULL`; estado preservado | conforme esperado | passou |
+| T26 | M07 | ramificação longa (teste próprio) | 5 músicas; voltar 4 vezes; reproduzir X; reproduzir de novo a 1ª | avanço de 4 descartado; mesma música em duas posições do histórico; músicas intactas | conforme esperado | passou |
  
 ## Casos-limite
 - **Estrutura vazia:** `lse_tamanho` retorna `0`; `lse_primeiro`, `lse_remover_inicio`, `lse_buscar` e `lse_remover` retornam `NULL`; `lse_percorrer` não chama o callback.
@@ -31,6 +35,9 @@
 - **Chave duplicada:** `lse_remover` para no primeiro nó correspondente, então remove apenas a primeira ocorrência.
 - **Falha de alocação (discutir estratégia de simulação):** `lse_criar`, `lse_inserir_inicio` e `lse_inserir_fim` verificam o retorno de `malloc` e retornam `NULL`/`0` sem alterar a lista. Uma forma de simular a falha seria um *wrapper* de `malloc` que falha após N chamadas, ou limitar a memória do processo com `ulimit -v`.
 - **Pilha (M06):** em pilha vazia, `pilha_topo` e `pilha_desempilhar` retornam `NULL`; destruir pilha vazia com callback não chama o callback. Cargas `NULL` não são usadas, pois seriam indistinguíveis de pilha vazia.
+- **Player (M07):** anterior/avançar com pilha de origem vazia retornam `0` sem alteração; reproduzir a mesma referência é sucesso sem efeito; reproduzir após voltar descarta todo o avanço.
+- **Falha de alocação no player (análise, não simulada pelo kit):** se `pilha_criar` falhar em `player_criar`, o que já foi alocado é liberado e retorna `NULL`. Se `pilha_empilhar` falhar em `reproduzir`, `anterior` ou `avancar`, a função retorna `0` antes de qualquer desempilhamento ou troca de `atual`, então histórico, atual e avanço ficam intactos. Simulação possível: *wrapper* de `malloc` que falha na N-ésima chamada.
+
 ## Memória
 - **Compilação e execução:** `make test_missoes` (gcc com `-std=c11 -Wall -Wextra -Wpedantic -g -Iinclude`).
 - **Verificação de memória:** os testes foram compilados com AddressSanitizer, por exemplo:
@@ -42,3 +49,4 @@
   3. `lse_buscar` e `lse_remover` não verificavam `comparar == NULL`, o que causaria falha de segmentação; incluímos a verificação.
   4. M05: `lse_inserir_ordenado` precisou de correção no religamento dos ponteiros; após o ajuste, T14 a T17 passaram e a regressão M03/M04 continuou aprovada.
   5. M06: definição duplicada de `pilha_vazia` em `pilha.c` impedia a compilação; removida. Após o ajuste, T18 a T22 passaram e a regressão M02–M05 continuou aprovada; AddressSanitizer limpo em `test_m06` (`gcc -std=c11 -g -fsanitize=address,undefined -Iinclude missoes/M06/test_m06.c src/pilha.c src/lse.c`).
+  6. M07: sem falhas na implementação; T23 a T26 passaram, regressão M02–M06 aprovada e AddressSanitizer/UBSan limpo em `test_m07` (`gcc -std=c11 -g -fsanitize=address,undefined -Iinclude missoes/M07/test_m07.c src/player.c src/pilha.c src/lse.c`). Nenhuma música é liberada pelo player.

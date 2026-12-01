@@ -67,3 +67,21 @@ MiniPlayer → (LSE, Pilha, Fila) → LSE → t_elem interno.
 - **Propriedade das cargas:** a pilha não copia cargas; é dona apenas do descritor `t_pilha` e (via LSE) dos nós. No futuro histórico, as músicas pertencem à biblioteca, então o histórico será destruído com `pilha_destruir(h, NULL)`, liberando só nós e descritor. Um callback só deve ser passado quando a pilha tiver propriedade exclusiva das cargas; caso contrário haveria *double free* na biblioteca.
 - **Composição × duplicação:** compor reaproveita código já testado (M02–M05), mantém um único ponto de correção do encadeamento e preserva o encapsulamento. Duplicar copiaria a lógica de nós para `pilha.c`, multiplicando bugs e manutenção.
 - **Contador `altura`:** a struct guarda também `altura`, atualizada apenas após sucesso de `lse_inserir_inicio`/`lse_remover_inicio`. Ele não acessa a representação da LSE e serve apenas para o teste de vazio em O(1) (`pilha_vazia`, função estática). Observamos que a informação equivale a `lse_tamanho`; a simplificação para `struct pilha { t_lse *lista; }` fica registrada como possível ajuste.
+## Missão M07 — Player com histórico e avanço
+- **Composição em dois níveis:** `t_player` *tem duas* `t_pilha` (`historico` e `avanco`), e cada `t_pilha` *tem uma* `t_lse`. A struct `player` é privada em `src/player.c`; `player.h` expõe só `typedef struct player t_player`. O player usa apenas a interface pública de `pilha.h`.
+- **Referências compartilhadas:** `atual` e as cargas das pilhas são ponteiros para músicas que pertencem à biblioteca (ou ao chamador). O player é dono apenas do descritor e das duas pilhas; `player_destruir` chama `pilha_destruir(..., NULL)`.
+- **Invariantes:**
+  1. Nenhuma pilha contém `NULL`.
+  2. Se `atual == NULL`, as duas pilhas estão vazias (estado inicial).
+  3. A sequência histórico (base→topo), atual, avanço (topo→base) é a ordem de navegação.
+  4. Após `reproduzir` de uma música diferente, o avanço está vazio.
+  5. Uma operação que falha não altera o estado.
+- **Ordem segura na transferência (anterior):** `ant = topo(historico)` → `empilhar(avanco, atual)` → se falhar, retorna 0 → `desempilhar(historico)`; `atual = ant`. Avançar é simétrico.
+- **Complexidade:**
+  | Operação | Custo |
+  |---|---|
+  | `player_criar` | O(1) |
+  | `player_reproduzir` | O(1) mesma música; O(k) com k = tamanho do avanço |
+  | `player_anterior` / `player_avancar` | O(1) |
+  | `player_atual` | O(1) |
+  | `player_destruir` | O(h + k), tamanhos das pilhas |

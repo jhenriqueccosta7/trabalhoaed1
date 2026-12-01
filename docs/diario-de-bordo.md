@@ -60,3 +60,17 @@
 - **Evidências de testes:** `make test_m06` -> `M06: todos os testes passaram.`; regressão `make test_missoes` -> M02 a M06 aprovadas; `test_pilha: OK`; AddressSanitizer sem erros nem vazamentos no `test_m06`.
 - **Controle de versão:** checkpoint "Checkpoint inicial da instalacao M06" antes de implementar e commit de conclusão da M06 com esta documentação.
 - **Próxima ação:** Integrar a pilha ao histórico do MiniPlayer (próxima missão).
+## Missão M07 — 27/11 (concluída em 01/12)
+- **Integrantes e papéis:** José Henrique da Cruz Costa (Implementação de `player.c`, checkpoint e testes) e André Luís de Souza Justino (Revisão, teste próprio e documentação).
+- **Objetivo:** Implementar a navegação anterior/avançar do MiniPlayer com duas instâncias independentes do TAD Pilha da M06.
+- **O que implementamos:** `include/player.h` (struct opaca e 6 operações) e `src/player.c`, com `struct player { t_musica *atual; t_pilha *historico; t_pilha *avanco; }` privada; teste próprio `ramificacao_longa` em `missoes/M07/test_m07.c`.
+- **Decisão técnica e justificativa:** O player usa apenas `pilha_criar`, `pilha_empilhar`, `pilha_desempilhar`, `pilha_topo` e `pilha_destruir`, sem tocar na LSE. Em `anterior`/`avançar`, a ordem é: consultar o topo da origem → empilhar a atual no destino → só então desempilhar a origem e trocar `atual`. Em `reproduzir`, a atual é empilhada no histórico antes de trocar `atual` e de esvaziar o avanço. Assim, se `pilha_empilhar` falhar, retornamos `0` sem nenhuma alteração. As pilhas são destruídas com callback `NULL`, pois as músicas são emprestadas.
+- **Problema encontrado e solução:** Como `pilha.h` não expõe `pilha_vazia`, o teste de vazio usa `pilha_topo(...) == NULL`. Isso só é correto porque garantimos o invariante de nunca empilhar `NULL` (a primeira reprodução não empilha a atual nula e `reproduzir` rejeita música `NULL`).
+- **Reflexões da missão:**
+  - *Por que anterior e avançar custam O(1)?* Cada um faz uma consulta, um empilhamento e um desempilhamento, todos O(1) por operarem no início da LSE.
+  - *Por que selecionar outra música pode custar O(k)?* A ramificação descarta o avanço, desempilhando seus k elementos um a um.
+  - *Como impedir referências pendentes se a biblioteca excluir uma música?* A biblioteca precisa avisar o player antes de liberar: retirar a música de `atual`, do histórico e do avanço (ou recusar a exclusão enquanto houver referências / usar contagem de referências). Isso fica para missões posteriores; por ora, o chamador não exclui músicas referenciadas.
+  - *A mesma música pode aparecer em posições diferentes do histórico?* Sim. Só se evita empilhar a mesma referência consecutivamente (reproduzir a atual é sem efeito); A → B → A deixa A no histórico e como atual. O teste `ramificacao_longa` cobre isso.
+- **Evidências de testes:** `make test_m07` -> `M07: todos os testes passaram.`; regressão `make test_missoes` -> M02 a M07 aprovadas; AddressSanitizer/UBSan sem erros nem vazamentos no `test_m07`.
+- **Controle de versão:** checkpoint "Checkpoint M07: estrutura inicial e implementacao do TAD Player" antes da documentação e commit de conclusão da M07.
+- **Próxima ação:** Implementar a fila de reprodução (M08).

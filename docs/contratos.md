@@ -163,3 +163,26 @@ Invariantes gerais: `pilha->lista != NULL` para toda pilha válida; o topo é o 
 - **Memória:** Repassa o callback a `lse_destruir` (chamado uma vez por carga restante; nunca para cargas já desempilhadas) e libera o `t_pilha`. Com callback `NULL`, só nós e descritor são liberados (referências emprestadas, como o futuro histórico).
 - **Complexidade:** O(n), sem contar o custo do callback.
 - **Testes:** `propriedade` (callback chamado 2 vezes; 0 vezes em pilha vazia), `invalidos`.
+## Missão M07 — Player
+### `t_player *player_criar(void)`
+- **Pós-condições:** Sem música atual; histórico e avanço vazios.
+- **Valor de retorno:** Novo player ou `NULL` em falha.
+- **Memória:** Aloca descritor e duas pilhas; se a 2ª pilha falhar, libera a 1ª e o descritor.
+- **Complexidade:** O(1).
+### `int player_reproduzir(t_player *p, t_musica *m)`
+- **Pré-condições:** `m` deve continuar válida enquanto referenciada.
+- **Pós-condições:** Se `m == atual`, nada muda (avanço preservado). Senão, a atual (se existir) vai para o topo do histórico, `atual = m` e o avanço fica vazio. Em falha, nada muda.
+- **Valor de retorno:** `1` em sucesso; `0` se `p` ou `m` for `NULL` ou se empilhar falhar.
+- **Memória:** Pode alocar um nó; não copia nem libera músicas.
+- **Complexidade:** O(1) ou O(k), k = tamanho do avanço.
+### `int player_anterior(t_player *p)` / `int player_avancar(t_player *p)`
+- **Pós-condições:** Se a origem (histórico / avanço) não estiver vazia, a atual vai para o destino (avanço / histórico) e o topo da origem vira a atual. Caso contrário, ou em falha de empilhamento, nada muda.
+- **Valor de retorno:** `1` se navegou; `0` se `p == NULL`, origem vazia ou falha.
+- **Complexidade:** O(1).
+### `t_musica *player_atual(const t_player *p)`
+- **Valor de retorno:** Referência atual; `NULL` sem música ou com `p == NULL`. Não altera o player.
+- **Complexidade:** O(1).
+### `void player_destruir(t_player *p)`
+- **Pós-condições:** Pilhas e descritor liberados; músicas intactas. `p == NULL` não tem efeito.
+- **Complexidade:** O(h + k).
+- **Testes (todas):** `navegacao`, `independentes`, `invalidos`, `ramificacao_longa`.
