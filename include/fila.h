@@ -1,5 +1,6 @@
 #ifndef FILA_H
 #define FILA_H
+
 typedef struct fila t_fila;
 t_fila *fila_criar(void);
 int fila_enfileirar(t_fila *fila, void *carga);

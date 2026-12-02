@@ -1,7 +1,8 @@
 #include "fila.h"
 #include "lse.h"
 #include <stddef.h>
-#include <stddef.h>
+#include <stdlib.h>
+
 struct fila { 
     t_lse *lista; 
 };

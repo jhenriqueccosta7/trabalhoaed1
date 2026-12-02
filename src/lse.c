@@ -8,11 +8,12 @@
 typedef struct elem {
     void *carga;
     struct elem *prox;
+
 } t_elem;
 struct lse {
     t_elem *inicio;
     int tamanho;
-    /* M08 (otimizacao opcional): t_elem *fim; */
+    t_elem *fim; /* M08 (otimizacao opcional): t_elem *fim; */
 };
 /* Stubs intencionalmente incompletos; testes devem falhar ate implementacao. */
 t_lse *lse_criar(void) {
@@ -21,6 +22,7 @@ t_lse *lse_criar(void) {
 
     nova->inicio = NULL;
     nova->tamanho = 0;
+    nova->fim = NULL;
         return nova;
     } /* TODO M02/M03 */
 
@@ -54,6 +56,7 @@ int lse_inserir_inicio(t_lse *lista, void *carga) {
     }
     if (lista->inicio == NULL) {
         lista->inicio = novo;
+        lista->fim = novo;
     } else {
         novo->prox = lista->inicio;
         lista->inicio = novo;
@@ -70,12 +73,16 @@ int lse_inserir_fim(t_lse *lista, void *carga) {
 
     if (lista->inicio == NULL) {
         lista->inicio = novo;
+        lista->fim= novo;  
     } else {
-        t_elem *cam = lista->inicio;
-        while (cam->prox != NULL) {
-            cam = cam->prox;
-        }
-        cam->prox = novo;
+        lista->fim->prox = novo;
+        lista->fim = novo;
+        
+       // t_elem *cam = lista->inicio;
+       // while (cam->prox != NULL) {
+         //   cam = cam->prox;
+       // }
+       // cam->prox = novo;
     }
     lista->tamanho++;
     return 1;
@@ -88,6 +95,7 @@ void *lse_remover_inicio(t_lse *lista) {
 
     t_elem *prim = lista->inicio;
     lista->inicio = prim->prox;
+    lista->fim = (lista->inicio == NULL ? NULL : lista->fim);
 
     void *carga = prim->carga;
     lista->tamanho--;
@@ -129,7 +137,11 @@ void *lse_remover(t_lse *lista, const void *chave, t_lse_comparador comparar) {
             lista->inicio = cam->prox;
         } else {
             ant->prox = cam->prox;
+            
         }
+        if (lista->fim==cam) {
+                lista->fim = ant;
+            }
         void *carga = cam->carga;
         lista->tamanho--;
         free(cam);
@@ -156,12 +168,18 @@ int lse_inserir_ordenado(t_lse *lista, void *nova_carga, t_lse_comparador compar
         nao_encontrou_posicao = false;
     }
     }
-    if (ant == NULL) { // inserir no inicio
+    if(lista->inicio == NULL){
+        lista->inicio =novo;
+        lista->fim=novo;
+    } else if (ant == NULL) { // inserir no inicio
         novo->prox = lista->inicio;
         lista->inicio = novo;
     } else { // inserir no final ou entre dois elementos
         novo->prox = cam;
         ant->prox = novo;
+        if (cam == NULL){
+            lista->fim=novo;
+        }
     }
     lista->tamanho++;
     return 1;
@@ -188,6 +206,7 @@ void lse_destruir(t_lse *lista, t_lse_destruir_carga destruir_carga) {
         }
         free(cam);
         cam = prox;
+    
     }
     free(lista);
 } 
