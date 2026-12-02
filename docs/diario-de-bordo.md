@@ -33,7 +33,7 @@
 - **Controle de versão e itens não marcados nos checklists:** Nas missões M01 a M03, não entendemos que os checklists pediam commits (ou cópias de segurança) antes de começar e ao concluir cada missão. Focamos diretamente na implementação do código e na execução dos testes, sem salvar checkpoints intermediários. O repositório Git foi criado apenas nesta entrega, com um commit contendo o estado completo das missões M01 a M04. Por isso, deixamos desmarcados os itens de commit/checkpoint dos checklists da M02, M03 e M04, já que não foram realizados no momento previsto. A partir da M06 e as demais entregas iremos nos atentar melhor e faremos um commit antes de começar e outro ao concluir cada missão.
 - **Próxima ação:** Inserção ordenada e ampliação dos testes (M05).
 ## Missão M05 — 23/11
-- **Integrantes e papéis:** André Luís de Souza Justino (Implementação de `lse_inserir_ordenado` e escrita do `test_m05.c`) e José Henrique da Cruz Costa (Revisão, documentação e checklist).
+- **Integrantes e papéis:** José Henrique da Cruz Costa (Implementação de `lse_inserir_ordenado` e escrita do `test_m05.c`) e André Luís de Souza Justino (Revisão, documentação e checklist).
 - **Objetivo:** Implementar a inserção ordenada genérica e estável, mantendo `t_elem` privado e `tamanho` correto.
 - **O que implementamos:** `lse_inserir_ordenado` em `src/lse.c` e os testes de `missoes/M05/test_m05.c` (lista vazia, início, meio, fim, empates estáveis com registros `musica_t`, argumentos inválidos e remoção seguida de reinserção).
 - **Decisão técnica e justificativa:** O laço avança enquanto `comparar(atual, nova) <= 0`; o uso de `<=` (e não `<`) garante a estabilidade, pois elementos de mesma chave ficam na ordem de chegada. Argumentos inválidos são tratados de forma defensiva (retorno `0`), seguindo o padrão da M04.
@@ -47,7 +47,7 @@
 - **Controle de versão:** checkpoint antes de iniciar (commit "Checkpoint inicial antes de implementar M05") e commit de conclusão da M05 com esta documentação.
 - **Próxima ação:** Implementar a pilha como especialização da LSE (M06 — 25/11).
 ## Missão M06 — 25/11 (concluída em 29/11)
-- **Integrantes e papéis:** André Luís de Souza Justino (Implementação de `pilha.c` e teste de intercalação) e José Henrique da Cruz Costa (Revisão, documentação e checklist).
+- **Integrantes e papéis:** José Henrique da Cruz Costa (Implementação de `pilha.c` e teste de intercalação) e André Luís de Souza Justino (Revisão, documentação e checklist).
 - **Objetivo:** Implementar uma pilha genérica LIFO por composição com a LSE, preparando o histórico de reprodução.
 - **O que implementamos:** `pilha_criar`, `pilha_empilhar`, `pilha_desempilhar`, `pilha_topo` e `pilha_destruir` em `src/pilha.c`, delegando a `lse_criar`, `lse_inserir_inicio`, `lse_remover_inicio`, `lse_primeiro` e `lse_destruir`; teste próprio `intercalacao` em `missoes/M06/test_m06.c`.
 - **Decisão técnica e justificativa:** Topo = início da lista, para que empilhar, desempilhar e consultar sejam O(1). Em `pilha_criar`, a falha de `lse_criar` libera a pilha já alocada. Desempilhar devolve a carga sem liberá-la; destruir apenas repassa o callback opcional. Usamos um `typedef t_pilha_destruir_carga` em `pilha.h` (mesma assinatura do protótipo do kit) e um contador `altura` privado para o teste de vazio.
