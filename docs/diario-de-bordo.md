@@ -74,3 +74,17 @@
 - **Evidências de testes:** `make test_m07` -> `M07: todos os testes passaram.`; regressão `make test_missoes` -> M02 a M07 aprovadas; AddressSanitizer/UBSan sem erros nem vazamentos no `test_m07`.
 - **Controle de versão:** checkpoint "Checkpoint M07: estrutura inicial e implementacao do TAD Player" antes da documentação e commit de conclusão da M07.
 - **Próxima ação:** Implementar a fila de reprodução (M08).
+## Missão M08 — 30/11 (concluída em 02/12)
+- **Integrantes e papéis:** José Henrique da Cruz Costa (Implementação da fila e da otimização da LSE) e André Luís de Souza Justino (Revisão dos invariantes, testes e documentação).
+- **Objetivo:** Implementar uma fila FIFO genérica por composição com a LSE e otimizar a inserção no fim para O(1) sem mudar a API.
+- **O que implementamos:** `src/fila.c` (`struct fila { t_lse *lista; }` privada, delegando a `lse_criar`, `lse_inserir_fim`, `lse_remover_inicio`, `lse_primeiro` e `lse_destruir`) e o campo privado `t_elem *fim` em `struct lse`, com revisão de todas as operações que alteram a lista.
+- **Decisão técnica e justificativa:** Frente = `inicio` e final = `fim`, pois remover no fim seria O(n) mesmo com o ponteiro extra. Fizemos a Etapa A com a LSE original e rodamos os testes antes de otimizar, para separar erros da fila de erros do ponteiro `fim`. Na Etapa B, cada operação foi revisada contra os invariantes (vazia: `inicio == fim == NULL`; um nó: `inicio == fim`; `fim->prox == NULL`).
+- **Problema encontrado e solução:** Os casos de risco foram remover o último nó por chave (`fim` passa a ser `ant`), remover o único nó (`fim = NULL` em `lse_remover_inicio`) e inserir ordenado no final em empate (`cam == NULL` → `fim = novo`). Todos foram cobertos pelo teste `lista_mista`. Também corrigimos um `#include <stddef.h>` duplicado em `fila.c`.
+- **Reflexões da missão:**
+  - *Antes × depois:* enfileirar era O(n) (percurso até o último nó) e passou a O(1); as demais operações mantiveram o custo.
+  - *Por que testes não provam complexidade?* Eles só verificam a ordem e os ponteiros; a ausência de laço em `lse_inserir_fim` foi verificada lendo o código.
+  - *Custo de manutenção:* o ponteiro `fim` acrescenta um invariante que toda mutação precisa respeitar; por isso a revisão foi feita operação por operação.
+- **Evidências de testes:** `make test_m08` -> `M08: testes aprovados` antes e depois da otimização; regressão `make test_missoes` -> M03 a M08 aprovadas; AddressSanitizer/UBSan sem erros nem vazamentos no `test_m08`.
+- **Controle de versão:** checkpoint "Checkpoint inicial da instalacao M08"; commits "M08 Etapa A" e "M08 Etapa B"; commit de conclusão com esta documentação.
+- **Próxima ação:** Integrar a fila ao controlador do player (M09 — 02/12).
+

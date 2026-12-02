@@ -15,7 +15,7 @@ MiniPlayer → (LSE, Pilha, Fila) → LSE → t_elem interno.
 - **Por que `void *`?** Permite que a LSE armazene qualquer tipo de dado (`t_musica`, `int`, etc.) sem duplicar o código de encadeamento e sem que `lse.c` precise incluir `musica.h`. A lista não conhece o tipo da carga; quem conhece é o chamador, que fornece os callbacks de comparação, visita e destruição.
 - **Quem é dono das cargas?** A LSE é dona apenas dos seus nós (`t_elem`) e do descritor (`t_lse`). A carga pertence ao módulo que a criou (ex.: a biblioteca do MiniPlayer). Em `lse_destruir`, a lista aceita um callback opcional (`t_lse_destruir_carga`); se for `NULL`, libera apenas os nós.
 - **Como tratar referências compartilhadas?** Uma mesma música pode estar ao mesmo tempo na biblioteca, na fila de reprodução e no histórico. Apenas a estrutura dona da carga passa um callback destrutor em `lse_destruir`; as demais passam `NULL`, liberando só os próprios nós. Isso evita *double free*.
-- **Quando adicionar ponteiro `fim`?** Conforme o escopo da M04, `lse_inserir_fim` percorre a cadeia em O(n). Um ponteiro `fim` exigiria atualizá-lo em todas as remoções (inclusive da cauda), o que aumenta o risco de erro neste momento. Ele fica reservado para a otimização opcional da M08.
+- **Quando adicionar ponteiro `fim`?** Conforme o escopo da M04, `lse_inserir_fim` percorre a cadeia em O(n). Um ponteiro `fim` exigiria atualizá-lo em todas as remoções (inclusive da cauda), o que aumenta o risco de erro neste momento. Ele ficou reservado para a M08, onde foi implementado (ver seção M08).
 ---
  
 ## Missão M02 — Encapsulamento e tipos opacos
@@ -85,3 +85,33 @@ MiniPlayer → (LSE, Pilha, Fila) → LSE → t_elem interno.
   | `player_anterior` / `player_avancar` | O(1) |
   | `player_atual` | O(1) |
   | `player_destruir` | O(h + k), tamanhos das pilhas |
+
+## Missão M08 — TAD Fila e ponteiro `fim` na LSE
+- **Composição:** `t_fila` *tem uma* `t_lse` (`struct fila { t_lse *lista; }`, privada em `src/fila.c`). `fila.h` expõe apenas `typedef struct fila t_fila` e as 5 operações; nós e campos da lista não aparecem.
+- **Mapeamento FIFO → LSE:** frente = `inicio`, final = `fim`.
+  | Fila | LSE |
+  |---|---|
+  | `fila_criar` | `lse_criar` |
+  | `fila_enfileirar` | `lse_inserir_fim` |
+  | `fila_desenfileirar` | `lse_remover_inicio` |
+  | `fila_frente` | `lse_primeiro` |
+  | `fila_destruir` | `lse_destruir` |
+- **Simulação (atividade 1):**
+  1. enfileirar A, B, C: `inicio -> [A] -> [B] -> [C] -> NULL`, `fim -> [C]`
+  2. desenfileirar → A: `inicio -> [B] -> [C]`, `fim -> [C]`
+  3. desenfileirar → B: `inicio -> [C]`, `fim -> [C]` (um nó: `inicio == fim`)
+  4. enfileirar D: `inicio -> [C] -> [D]`, `fim -> [D]`
+  - **Ordem de saída restante:** C, D.
+- **Por que inserir no fim e remover no início (e não o contrário)?** Remover no fim de uma lista simplesmente encadeada exige achar o penúltimo nó (O(n)) mesmo com `fim`; já remover no início e inserir no fim são O(1) com o ponteiro `fim`.
+- **Otimização (Etapa B):** `struct lse { t_elem *inicio; int tamanho; t_elem *fim; }`. O campo é privado; `lse.h` não mudou.
+- **Justificativa por inspeção de código (atividade 5):** em `lse_inserir_fim` não há laço. O corpo executa um número fixo de instruções: alocar o nó, testar se a lista está vazia, fazer `lista->fim->prox = novo; lista->fim = novo;` e incrementar `tamanho`. O antigo laço `while (cam->prox != NULL)` foi removido (mantido apenas comentado para comparação). Logo, o custo não depende de n: O(1), assumindo `malloc` de custo constante. Os testes funcionais confirmam a correção, não a complexidade.
+- **Complexidade:**
+  | Operação | Antes | Depois |
+  |---|---|---|
+  | Enfileirar | O(n) | O(1) |
+  | Desenfileirar / frente | O(1) | O(1) |
+  | Inserir ordenado / remover por chave (pior caso) | O(n) | O(n) |
+  | Destruir | O(n) | O(n) |
+  Custos sem callbacks; o ponteiro extra ocupa O(1) de espaço por lista.
+- **Propriedade das cargas:** como na pilha, a fila não copia cargas. A futura fila de próximas músicas (M09) guardará referências da biblioteca e será destruída com `fila_destruir(f, NULL)`.
+

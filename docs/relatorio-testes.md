@@ -27,6 +27,12 @@
 | T24 | M07 | instâncias independentes | dois players `p` e `q`; destruir `p` | `q` mantém `&b` e histórico vazio | conforme esperado | passou |
 | T25 | M07 | entradas inválidas | player `NULL`, música `NULL`, destruir `NULL` | `0`/`NULL`; estado preservado | conforme esperado | passou |
 | T26 | M07 | ramificação longa (teste próprio) | 5 músicas; voltar 4 vezes; reproduzir X; reproduzir de novo a 1ª | avanço de 4 descartado; mesma música em duas posições do histórico; músicas intactas | conforme esperado | passou |
+| T27 | M08 | fila FIFO (antes da otimização) | `make test_m08` com `lse_inserir_fim` O(n) (commit 4d2d693) | `M08: testes aprovados` | conforme esperado | passou |
+| T28 | M08 | fila FIFO e duas filas independentes | enfileirar a, b em `f` e c em `g`; frente 2x; intercalar desenfileirar/enfileirar até esvaziar e reutilizar | saída a, b, c, a; frente não remove; `NULL` na vazia; `g` independente | conforme esperado | passou |
+| T29 | M08 | entradas inválidas da fila | fila `NULL` em todas as operações; destruir `NULL` | `0`/`NULL`; sem efeito | conforme esperado | passou |
+| T30 | M08 | fila_destruir (propriedade) | 2 cargas no heap; desenfileirar e liberar uma; destruir com callback | callback só para a carga remanescente | `liberadas == 1` | passou |
+| T31 | M08 | LSE mista com ponteiro `fim` | remover a cauda por chave e inserir no fim; ordenada no final com empate (4, 4); esvaziar e reinserir | ordem a, c, d, e, b; tamanhos corretos; lista reutilizável após esvaziar | conforme esperado | passou |
+| T32 | M08 | regressão após otimização | `make test_missoes` | M03–M08 aprovadas | todas aprovadas | passou |
  
 ## Casos-limite
 - **Estrutura vazia:** `lse_tamanho` retorna `0`; `lse_primeiro`, `lse_remover_inicio`, `lse_buscar` e `lse_remover` retornam `NULL`; `lse_percorrer` não chama o callback.
@@ -36,6 +42,7 @@
 - **Falha de alocação (discutir estratégia de simulação):** `lse_criar`, `lse_inserir_inicio` e `lse_inserir_fim` verificam o retorno de `malloc` e retornam `NULL`/`0` sem alterar a lista. Uma forma de simular a falha seria um *wrapper* de `malloc` que falha após N chamadas, ou limitar a memória do processo com `ulimit -v`.
 - **Pilha (M06):** em pilha vazia, `pilha_topo` e `pilha_desempilhar` retornam `NULL`; destruir pilha vazia com callback não chama o callback. Cargas `NULL` não são usadas, pois seriam indistinguíveis de pilha vazia.
 - **Player (M07):** anterior/avançar com pilha de origem vazia retornam `0` sem alteração; reproduzir a mesma referência é sucesso sem efeito; reproduzir após voltar descarta todo o avanço.
+- **Fila (M08):** em fila vazia, `fila_frente` e `fila_desenfileirar` retornam `NULL`; remover o único elemento deixa `inicio == fim == NULL`; remover a cauda por chave atualiza `fim` para o penúltimo; inserção ordenada no final (inclusive em empate) atualiza `fim`. Cargas `NULL` não são usadas.
 - **Falha de alocação no player (análise, não simulada pelo kit):** se `pilha_criar` falhar em `player_criar`, o que já foi alocado é liberado e retorna `NULL`. Se `pilha_empilhar` falhar em `reproduzir`, `anterior` ou `avancar`, a função retorna `0` antes de qualquer desempilhamento ou troca de `atual`, então histórico, atual e avanço ficam intactos. Simulação possível: *wrapper* de `malloc` que falha na N-ésima chamada.
 
 ## Memória
@@ -50,3 +57,5 @@
   4. M05: `lse_inserir_ordenado` precisou de correção no religamento dos ponteiros; após o ajuste, T14 a T17 passaram e a regressão M03/M04 continuou aprovada.
   5. M06: definição duplicada de `pilha_vazia` em `pilha.c` impedia a compilação; removida. Após o ajuste, T18 a T22 passaram e a regressão M02–M05 continuou aprovada; AddressSanitizer limpo em `test_m06` (`gcc -std=c11 -g -fsanitize=address,undefined -Iinclude missoes/M06/test_m06.c src/pilha.c src/lse.c`).
   6. M07: sem falhas na implementação; T23 a T26 passaram, regressão M02–M06 aprovada e AddressSanitizer/UBSan limpo em `test_m07` (`gcc -std=c11 -g -fsanitize=address,undefined -Iinclude missoes/M07/test_m07.c src/player.c src/pilha.c src/lse.c`). Nenhuma música é liberada pelo player.
+  7. M08: nenhuma falha na fila nem na otimização. Testes executados antes (Etapa A, LSE sem `fim`) e depois (Etapa B); T27 a T32 passaram, regressão M03–M08 aprovada e AddressSanitizer/UBSan limpo em `test_m08` (`gcc -std=c11 -g -fsanitize=address,undefined -Iinclude missoes/M08/test_m08.c src/fila.c src/lse.c`).
+

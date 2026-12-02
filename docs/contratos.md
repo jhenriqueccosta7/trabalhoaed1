@@ -12,6 +12,9 @@ Para **cada função**, preencher:
 - `tamanho == 0` se e somente se `inicio == NULL`.
 - Há exatamente `tamanho` nós alcançáveis a partir de `inicio`.
 - O último nó aponta para `NULL` e não há ciclos.
+- **(M08)** Vazia: `inicio == NULL`, `fim == NULL`, `tamanho == 0`.
+- **(M08)** Não vazia: `inicio` e `fim` não nulos, `fim` alcançável a partir de `inicio` e `fim->prox == NULL`.
+- **(M08)** Com um único nó: `inicio == fim`.
 ## Convenção sobre argumentos inválidos
 Usamos dois estilos, conforme o contrato de cada missão:
 - **Pré-condição verificada por `assert`:** a chamada com argumento inválido é considerada erro de programação e o programa aborta (ex.: `lse_tamanho`, `lse_percorrer`).
@@ -90,7 +93,7 @@ Nas funções defensivas, a seção "Pré-condições" indica "Nenhuma", e o com
 - **Pós-condições:** Em sucesso, o novo nó é ligado após o último nó (ou vira o `inicio`, se a lista estava vazia) e `tamanho` aumenta em 1. A ordem dos demais nós é preservada.
 - **Valor de retorno:** `1` em sucesso; `0` se `lista == NULL` ou se a alocação falhar.
 - **Memória:** Aloca um `t_elem`.
-- **Complexidade:** O(n), pois não há ponteiro `fim`.
+- **Complexidade:** O(n) até a M07 (percurso até o último nó); **O(1) a partir da M08**, pois o novo nó é ligado diretamente em `fim->prox` (ver seção M08).
 - **Invariantes:** O último nó aponta para `NULL`; `tamanho` igual ao número de nós.
 - **Testes:** `test_m04` (`teste_inserir_fim_e_buscar`, `teste_argumentos_invalidos`).
 ### `void *lse_buscar(const t_lse *lista, const void *chave, t_lse_comparador comparar)`
@@ -186,3 +189,63 @@ Invariantes gerais: `pilha->lista != NULL` para toda pilha válida; o topo é o 
 - **Pós-condições:** Pilhas e descritor liberados; músicas intactas. `p == NULL` não tem efeito.
 - **Complexidade:** O(h + k).
 - **Testes (todas):** `navegacao`, `independentes`, `invalidos`, `ramificacao_longa`.
+
+---
+
+## Contratos — Missão M08 (`include/fila.h`)
+Todas as funções da fila delegam à LSE pela interface pública; `struct fila { t_lse *lista; }` é privada em `src/fila.c`. Tratamento defensivo: fila `NULL` gera `0`/`NULL` ou nenhum efeito.
+
+### `t_fila *fila_criar(void)`
+- **Pré-condições:** Nenhuma.
+- **Pós-condições:** Fila vazia, com a LSE interna criada por `lse_criar`.
+- **Valor de retorno:** Ponteiro para a fila; `NULL` em falha. Se `lse_criar` falhar, o descritor já alocado é liberado (sem vazamento parcial).
+- **Memória:** Aloca o descritor `t_fila` e (via LSE) o `t_lse`; liberados por `fila_destruir`.
+- **Complexidade:** O(1).
+- **Testes:** `test_m08` (`fifo`, `propriedade`).
+
+### `int fila_enfileirar(t_fila *fila, void *carga)`
+- **Pré-condições:** Nenhuma (defensiva). Cargas devem ser não nulas por convenção (ver observação).
+- **Pós-condições:** Em sucesso, a carga passa a ser a última da fila (`lse_inserir_fim`). Em falha, a fila não é alterada.
+- **Valor de retorno:** `1` em sucesso; `0` se `fila == NULL` ou a alocação do nó falhar.
+- **Memória:** Aloca um nó; a carga **não** é copiada (a fila guarda a referência).
+- **Complexidade:** O(n) antes da otimização; **O(1)** depois (ponteiro `fim`).
+- **Testes:** `test_m08` (`fifo`).
+
+### `void *fila_desenfileirar(t_fila *fila)`
+- **Pré-condições:** Nenhuma (defensiva).
+- **Pós-condições:** Remove o primeiro elemento (`lse_remover_inicio`); se era o único, a fila fica vazia (`inicio == fim == NULL`).
+- **Valor de retorno:** A carga mais antiga; `NULL` se a fila estiver vazia ou for `NULL`.
+- **Memória:** Libera apenas o nó; a carga volta a ser responsabilidade do chamador.
+- **Complexidade:** O(1).
+- **Testes:** `test_m08` (`fifo`, `propriedade`).
+
+### `void *fila_frente(const t_fila *fila)`
+- **Pré-condições:** Nenhuma (defensiva).
+- **Pós-condições:** Fila inalterada (chamadas repetidas devolvem a mesma carga).
+- **Valor de retorno:** A carga da frente (`lse_primeiro`); `NULL` se vazia ou `NULL`.
+- **Complexidade:** O(1).
+- **Testes:** `test_m08` (`fifo`).
+
+### `void fila_destruir(t_fila *fila, void (*destruir_carga)(void *))`
+- **Pré-condições:** Nenhuma; `fila == NULL` não faz nada.
+- **Pós-condições:** Libera nós, a LSE e o descritor (`lse_destruir` + `free`). O callback opcional é chamado uma vez para cada carga **ainda presente**; cargas já desenfileiradas não são tocadas.
+- **Memória:** Com `NULL`, libera só a estrutura (cargas emprestadas, ex.: músicas da biblioteca).
+- **Complexidade:** O(n), desconsiderando o custo do callback.
+- **Testes:** `test_m08` (`propriedade`: `liberadas == 1`).
+
+**Observação sobre cargas `NULL`:** a fila mantém a política da LSE e aceita a inserção, mas `fila_frente`/`fila_desenfileirar` devolvendo `NULL` ficariam ambíguos com fila vazia. Por convenção, não enfileiramos `NULL`.
+
+### Revisão dos contratos da LSE com o ponteiro `fim`
+A API e os contratos anteriores não mudaram; apenas a representação privada ganhou `t_elem *fim`. Efeito em cada operação que altera a estrutura:
+| Operação | Atualização de `fim` | Custo |
+|---|---|---|
+| `lse_criar` | `fim = NULL` | O(1) |
+| `lse_inserir_inicio` | se a lista estava vazia, `fim = novo` | O(1) |
+| `lse_inserir_fim` | vazia: `inicio = fim = novo`; senão `fim->prox = novo; fim = novo` | **O(1)** |
+| `lse_inserir_ordenado` | vazia: `fim = novo`; se inserido após o último (`cam == NULL`, inclusive em empate), `fim = novo` | O(n) |
+| `lse_remover_inicio` | se a lista ficou vazia, `fim = NULL` | O(1) |
+| `lse_remover` | se o removido era `fim`, `fim = ant` (`NULL` se era o único) | O(n) |
+| `lse_destruir` | descritor liberado | O(n) |
+
+Em todas as falhas (argumento inválido ou `malloc` falhando), o retorno acontece antes de qualquer ponteiro ser alterado.
+
