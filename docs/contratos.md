@@ -84,7 +84,7 @@ Nas funções defensivas, a seção "Pré-condições" indica "Nenhuma", e o com
 - **Memória:** Não aloca nem libera memória.
 - **Invariantes:** Todas preservadas.
 - **Testes:** `test_m03` (`teste_lista_vazia`, `teste_encadeamento_e_percurso`); também usada como verificador em todos os cenários do `test_m04`.
-- **Observação:** o enunciado da M03 sugere que `lse_percorrer(NULL, ...)` não faça nada. Mantivemos o `assert` visto em aula, tratando `lista != NULL` como pré-condição. Nenhum teste chama a função com `NULL`. Para seguir o enunciado, bastaria trocar o `assert` por `if (lista == NULL || cb_visitar == NULL) return;`.
+- - **Observação:** inicialmente usamos `assert(lista != NULL)`, como visto em aula; depois trocamos pelo tratamento defensivo, conforme o enunciado da M03. Nenhum teste chama a função com `NULL`.
 ---
  
 ## Contratos — Missão M04

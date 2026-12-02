@@ -19,7 +19,7 @@
 - **Integrantes e papéis:** José Henrique da Cruz Costa (Implementação de encadeamento e percurso e relatório) e André Luís de Souza Justino (Escrita dos testes unitários e relatório).
 - **Objetivo:** Implementar inserção na cabeça, percurso via callback e destruição de nós com callback opcional para cargas.
 - **O que implementamos:** `lse_inserir_inicio`, `lse_percorrer` e a versão completa de `lse_destruir`, além dos casos de teste em `missoes/M03/test_m03.c`.
-- **Decisão técnica e justificativa:** Permitir `carga == NULL` na inserção (um nó continua sendo um nó) e delegar a liberação da carga ao callback opcional de `lse_destruir`. Em `lse_percorrer`, mantivemos `assert(lista != NULL)` como pré-condição, conforme visto em aula.
+- - **Decisão técnica e justificativa:** Permitir `carga == NULL` na inserção (um nó continua sendo um nó) e delegar a liberação da carga ao callback opcional de `lse_destruir`. Em `lse_percorrer`, inicialmente mantivemos `assert(lista != NULL)` como pré-condição, conforme visto em aula; durante a M04, antes da entrega M01–M04, trocamos por `if (lista == NULL || cb_visitar == NULL) return;`, seguindo o enunciado da M03 (não fazer nada para lista nula).
 - **Problema encontrado e solução:** O `test_m03.c` fornecido pelo professor vinha com as funções de teste contendo apenas `assert(1==0)`, para garantir que os testes esperados falhassem até serem implementados (confirmado pelo professor em 20/11). Escrevemos os testes de lista vazia, inserção com ordem LIFO, carga genérica e destruição com callback, até todos passarem.
 - **Evidências de testes:** `./build/test_m03_incremental` -> `M03: todos os testes passaram.`
 - **Próxima ação:** Implementar inserção no fim, busca e remoção por chave (M04).
