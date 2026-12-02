@@ -84,7 +84,7 @@ Nas funções defensivas, a seção "Pré-condições" indica "Nenhuma", e o com
 - **Memória:** Não aloca nem libera memória.
 - **Invariantes:** Todas preservadas.
 - **Testes:** `test_m03` (`teste_lista_vazia`, `teste_encadeamento_e_percurso`); também usada como verificador em todos os cenários do `test_m04`.
-- - **Observação:** inicialmente usamos `assert(lista != NULL)`, como visto em aula; depois trocamos pelo tratamento defensivo, conforme o enunciado da M03. Nenhum teste chama a função com `NULL`.
+- **Observação:** inicialmente usamos `assert(lista != NULL)`, como visto em aula; depois trocamos pelo tratamento defensivo, conforme o enunciado da M03. Nenhum teste chama a função com `NULL`.
 ---
  
 ## Contratos — Missão M04
