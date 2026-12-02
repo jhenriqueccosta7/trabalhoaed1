@@ -17,7 +17,7 @@ Para **cada função**, preencher:
 - **(M08)** Com um único nó: `inicio == fim`.
 ## Convenção sobre argumentos inválidos
 Usamos dois estilos, conforme o contrato de cada missão:
-- **Pré-condição verificada por `assert`:** a chamada com argumento inválido é considerada erro de programação e o programa aborta (ex.: `lse_tamanho`, `lse_percorrer`).
+- **Pré-condição verificada por `assert`:** a chamada com argumento inválido é considerada erro de programação e o programa aborta (ex.: `lse_tamanho`).
 - **Tratamento defensivo:** a função aceita o argumento inválido e retorna um valor de erro (`0` ou `NULL`) sem acessar memória indevida (ex.: `lse_inserir_inicio` e todas as funções da M04).
 Nas funções defensivas, a seção "Pré-condições" indica "Nenhuma", e o comportamento para entradas inválidas aparece em "Valor de retorno".
  
@@ -78,7 +78,7 @@ Nas funções defensivas, a seção "Pré-condições" indica "Nenhuma", e o com
 - **Invariantes:** Preservadas; após sucesso, `inicio != NULL` e `tamanho > 0`.
 - **Testes:** `test_m03` (`teste_encadeamento_e_percurso`, `teste_carga_generica`, chamada com `NULL` em `main`).
 ### `void lse_percorrer(const t_lse *lista, t_visitar cb_visitar)`
-- **Pré-condições:** `lista != NULL` (verificada por `assert`). Se `cb_visitar == NULL`, retorna sem fazer nada.
+- **Pré-condições:** Nenhuma. Se `lista == NULL` ou `cb_visitar == NULL`, retorna sem fazer nada, conforme o enunciado da M03.
 - **Pós-condições:** Chama `cb_visitar(carga)` uma vez para cada nó, do primeiro ao último, sem modificar a lista. Em lista vazia, o callback não é chamado.
 - **Valor de retorno:** `void`.
 - **Memória:** Não aloca nem libera memória.
@@ -188,8 +188,7 @@ Invariantes gerais: `pilha->lista != NULL` para toda pilha válida; o topo é o 
 ### `void player_destruir(t_player *p)`
 - **Pós-condições:** Pilhas e descritor liberados; músicas intactas. `p == NULL` não tem efeito.
 - **Complexidade:** O(h + k).
-- **Testes (todas):** `navegacao`, `independentes`, `invalidos`, `ramificacao_longa`.
-
+- **Testes (todas):** `navegacao`, `independentes`, `invalidos`, `teste_proprio_ciclo_e_heap`.
 ---
 
 ## Contratos — Missão M08 (`include/fila.h`)
