@@ -4,4 +4,4 @@
 - [X] Testes antes e depois da otimização.
 - [X] Todas as mutações preservam inicio, fim e tamanho.
 - [X] Inserção no fim sem percurso.
-- [ ] Regressão e documentação atualizadas.
+- [X] Regressão e documentação atualizadas.
