@@ -20,6 +20,48 @@ static void conferir(void *v) {
     assert(strcmp(m->titulo, esperado[i].titulo)==0);
     assert(strcmp(m->artista, esperado[i].artista)==0); ++i;
 }
+    static void teste_proprio_bordas(void) {
+    char titulo79[80];
+    memset(titulo79, 'T', 79);
+    titulo79[79] = '\0';
+
+    t_lse *l = lse_criar(); assert(l);
+    t_musica *a = musica_criar(-5, "Id negativo", "X", 0);        /* id < 0 e duracao 0 */
+    t_musica *b = musica_criar(7, titulo79, "Y", 2147483647);     /* 79 bytes e INT_MAX */
+    assert(a && b && lse_inserir_fim(l, a) && lse_inserir_fim(l, b));
+
+    assert(biblioteca_salvar(l, ARQ) == 1);
+    t_lse *r = biblioteca_carregar(ARQ);
+    assert(r && lse_tamanho(r) == 2);
+    t_musica *ra = lse_remover_inicio(r);
+    t_musica *rb = lse_remover_inicio(r);
+    assert(ra->id == -5 && ra->duracao == 0 && strcmp(ra->titulo, "Id negativo") == 0);
+    assert(rb->id == 7 && rb->duracao == 2147483647 && strcmp(rb->titulo, titulo79) == 0);
+    musica_destruir(ra); musica_destruir(rb);
+    lse_destruir(r, musica_destruir);
+    lse_destruir(l, musica_destruir);
+
+    /* Sinal '+' e aceito; espaco no numero, nao. */
+    escrever("+3;A;B;5\n");
+    r = biblioteca_carregar(ARQ); assert(r && lse_tamanho(r) == 1);
+    assert(((t_musica *)lse_primeiro(r))->id == 3);
+    lse_destruir(r, musica_destruir);
+    escrever(" 3;A;B;5\n");
+    assert(biblioteca_carregar(ARQ) == NULL);
+
+    /* Titulo vazio: salvar falha antes de abrir com "w" e preserva o arquivo. */
+    l = lse_criar(); assert(l);
+    t_musica *c = musica_criar(1, "", "Z", 10);
+    assert(c && lse_inserir_fim(l, c));
+    escrever("preservar\n");
+    assert(biblioteca_salvar(l, ARQ) == 0);
+    FILE *f = fopen(ARQ, "r"); assert(f);
+    char linha[64];
+    assert(fgets(linha, sizeof linha, f) && strcmp(linha, "preservar\n") == 0);
+    assert(fclose(f) == 0);
+    lse_destruir(l, musica_destruir);
+    assert(remove(ARQ) == 0);
+    }
 int main(void) {
     t_lse *l = lse_criar(); assert(l);
     assert(biblioteca_salvar(l, ARQ)==1);
@@ -48,5 +90,6 @@ int main(void) {
     escrever("preservar\n"); assert(!biblioteca_salvar(l,ARQ)); f=fopen(ARQ,"r"); assert(f); assert(fgets(linha,sizeof linha,f) && strcmp(linha,"preservar\n")==0); assert(fclose(f)==0);
     assert(!biblioteca_salvar(l,NULL)); assert(!biblioteca_salvar(NULL,ARQ)); assert(!biblioteca_carregar(NULL));
     lse_destruir(l,musica_destruir); assert(remove(ARQ)==0); assert(!biblioteca_carregar(ARQ));
+    teste_proprio_bordas();
     puts("M10: testes passaram"); return 0;
 }
