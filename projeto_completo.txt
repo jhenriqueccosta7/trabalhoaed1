@@ -1,0 +1,1546 @@
+=== ESTRUTURA DE PASTAS ===
+.
+./GUIA_ESTUDANTE.md
+./Makefile
+./README.md
+./data
+./docs
+./docs/arquitetura.md
+./docs/contratos.md
+./docs/diario-de-bordo.md
+./docs/relatorio-testes.md
+./include
+./include/fila.h
+./include/lse.h
+./include/miniplayer.h
+./include/musica.h
+./include/pilha.h
+./include/player.h
+./missoes
+./missoes/M02
+./missoes/M02/CHECKLIST_INCREMENTAL.md
+./missoes/M02/GUIA_INCREMENTAL.md
+./missoes/M02/Makefile.incremental
+./missoes/M02/TESTE_INCREMENTAL_M02.c
+./missoes/M03
+./missoes/M03/CHECKLIST.md
+./missoes/M03/ENUNCIADO.md
+./missoes/M03/INSTALACAO_SEGURA.md
+./missoes/M03/Makefile.incremental
+./missoes/M03/test_m03.c
+./missoes/M04
+./missoes/M04/CHECKLIST4.md
+./missoes/M04/ENUNCIADO4.md
+./missoes/M04/INSTALACAO_SEGURA.md
+./missoes/M04/Makefile.incremental
+./missoes/M04/test_m04.c
+./missoes/M05
+./missoes/M05/CHECKLIST.md
+./missoes/M05/ENUNCIADO.md
+./missoes/M05/INSTALACAO_SEGURA.md
+./missoes/M05/Makefile.incremental
+./missoes/M05/test_m05.c
+./missoes/M06
+./missoes/M06/CHECKLIST.md
+./missoes/M06/ENUNCIADO.md
+./missoes/M06/INSTALACAO_SEGURA.md
+./missoes/M06/Makefile.incremental
+./missoes/M06/test_m06.c
+./missoes/M07
+./missoes/M07/CHECKLIST.md
+./missoes/M07/ENUNCIADO.md
+./missoes/M07/INSTALACAO_SEGURA.md
+./missoes/M07/Makefile.incremental
+./missoes/M07/test_m07.c
+./missoes/M08
+./missoes/M08/CHECKLIST.md
+./missoes/M08/ENUNCIADO.md
+./missoes/M08/INSTALACAO_SEGURA.md
+./missoes/M08/Makefile.incremental
+./missoes/M08/test_m08.c
+./missoes/M09
+./missoes/M09/CHECKLIST.md
+./missoes/M09/ENUNCIADO.md
+./missoes/M09/INSTALACAO_SEGURA.md
+./missoes/M09/Makefile.incremental
+./missoes/M09/test_m09.c
+./projeto_completo.txt
+./src
+./src/demo_m09.c
+./src/fila.c
+./src/lse.c
+./src/main.c
+./src/miniplayer.c
+./src/musica.c
+./src/pilha.c
+./src/player.c
+./tests
+./tests/test_fila.c
+./tests/test_lse.c
+./tests/test_miniplayer.c
+./tests/test_musica.c
+./tests/test_pilha.c
+
+==================== Makefile ====================
+CC = gcc
+CFLAGS = -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude
+BUILD = build
+APP = $(BUILD)/miniplayer
+.PHONY: all test clean
+all: $(APP)
+$(BUILD):
+	mkdir -p $(BUILD)
+$(APP): src/main.c src/miniplayer.c include/miniplayer.h | $(BUILD)
+	$(CC) $(CFLAGS) src/main.c src/miniplayer.c -o $@
+$(BUILD)/test_musica: tests/test_musica.c src/musica.c | $(BUILD)
+	$(CC) $(CFLAGS) $^ -o $@
+$(BUILD)/test_lse: tests/test_lse.c src/lse.c | $(BUILD)
+	$(CC) $(CFLAGS) $^ -o $@
+$(BUILD)/test_pilha: tests/test_pilha.c src/pilha.c src/lse.c | $(BUILD)
+	$(CC) $(CFLAGS) $^ -o $@
+$(BUILD)/test_fila: tests/test_fila.c src/fila.c src/lse.c | $(BUILD)
+	$(CC) $(CFLAGS) $^ -o $@
+test: $(BUILD)/test_musica $(BUILD)/test_lse $(BUILD)/test_pilha $(BUILD)/test_fila
+	@set -e; for t in $(BUILD)/test_musica $(BUILD)/test_lse $(BUILD)/test_pilha $(BUILD)/test_fila; do echo "== $$t =="; ./$$t; done
+clean:
+	rm -rf $(BUILD)
+
+	#-----------------------------------------------------------
+# MiniPlayer: testes incrementais das missões
+# -----------------------------------------------------------
+
+# Descobre automaticamente as missões instaladas.
+ARQUIVOS_MISSOES := $(wildcard missoes/M*/Makefile.incremental)
+
+# Define os nomes dos testes, inclusive o da M02.
+TESTES_MISSOES := $(patsubst missoes/M%/Makefile.incremental,test_m%,$(ARQUIVOS_MISSOES))
+
+# Incorpora as regras de cada missão, sem alterar seus arquivos.
+-include $(ARQUIVOS_MISSOES)
+
+.PHONY: test_missoes
+
+# Executa todos os testes das missões instaladas.
+test_missoes: $(TESTES_MISSOES)
+
+==================== include/fila.h ====================
+#ifndef FILA_H
+#define FILA_H
+
+typedef struct fila t_fila;
+t_fila *fila_criar(void);
+int fila_enfileirar(t_fila *fila, void *carga);
+void *fila_desenfileirar(t_fila *fila);
+void *fila_frente(const t_fila *fila);
+void fila_destruir(t_fila *fila, void (*destruir_carga)(void *));
+#endif
+
+==================== include/lse.h ====================
+#ifndef LSE_H
+#define LSE_H
+
+/* Representacao opaca: t_elem e campos de t_lse ficam em lse.c. */
+typedef struct lse t_lse;
+
+
+typedef void (*t_lse_destruir_carga)(void *carga);
+typedef void (*t_lse_visitar)(void *carga);
+typedef t_lse_visitar t_visitar;
+typedef int (*t_lse_comparador)(const void *carga, const void *chave);
+
+t_lse *lse_criar(void);
+int lse_tamanho(const t_lse *lista);
+void *lse_primeiro(const t_lse *lista);
+int lse_inserir_inicio(t_lse *lista, void *carga);
+int lse_inserir_fim(t_lse *lista, void *carga);
+void *lse_remover_inicio(t_lse *lista);
+void *lse_buscar(const t_lse *lista, const void *chave, t_lse_comparador comparar);
+void *lse_remover(t_lse *lista, const void *chave, t_lse_comparador comparar);
+int lse_inserir_ordenado(t_lse *lista, void *carga, t_lse_comparador comparar);
+void lse_percorrer(const t_lse *lista, t_visitar cb_visitar);
+void lse_destruir(t_lse *lista, t_lse_destruir_carga destruir_carga);
+
+#endif
+
+==================== include/miniplayer.h ====================
+#ifndef MINIPLAYER_H
+#define MINIPLAYER_H
+/* M09: definir API do tocador simulado e seu estado. */
+void miniplayer_exibir_apresentacao(void);
+#endif
+
+==================== include/musica.h ====================
+#ifndef MUSICA_H
+#define MUSICA_H
+typedef struct musica {
+    int id;
+    char titulo[80];
+    char artista[80];
+    int duracao;
+} t_musica;
+/* M01: implementar em musica.c. Retorna NULL em falha. */
+t_musica *musica_criar(int id, const char *titulo, const char *artista, int duracao);
+void musica_destruir(void *carga);
+#endif
+
+==================== include/pilha.h ====================
+#ifndef PILHA_H
+#define PILHA_H
+typedef struct pilha t_pilha;
+typedef void (*t_pilha_destruir_carga)(void *);
+t_pilha *pilha_criar(void);
+int pilha_empilhar(t_pilha *pilha, void *carga);
+void *pilha_desempilhar(t_pilha *pilha);
+void *pilha_topo(const t_pilha *pilha);
+void pilha_destruir(t_pilha *pilha, t_pilha_destruir_carga destruir_carga);
+#endif
+
+==================== include/player.h ====================
+#ifndef PLAYER_H
+#define PLAYER_H
+#include "musica.h"
+typedef struct player t_player;
+t_player *player_criar(void);
+int player_reproduzir(t_player *p, t_musica *m);
+int player_anterior(t_player *p);
+int player_avancar(t_player *p);
+t_musica *player_atual(const t_player *p);
+void player_destruir(t_player *p);
+int player_enfileirar(t_player *p, t_musica *m);
+t_musica *player_proxima(const t_player *p);
+int player_proximo(t_player *p);
+#endif
+==================== src/demo_m09.c ====================
+
+#include <stdio.h>
+#include "lse.h"
+#include "musica.h"
+#include "player.h"
+
+/* Comparador para lse_buscar: carga (t_musica *) contra chave (int *). */
+static int comparar_id(const void *carga, const void *chave) {
+    int a = ((const t_musica *)carga)->id;
+    int b = *(const int *)chave;
+    return (a > b) - (a < b);
+}
+
+/* Busca a musica na biblioteca: o player so recebe a referencia. */
+static t_musica *buscar(t_lse *biblioteca, int id) {
+    return lse_buscar(biblioteca, &id, comparar_id);
+}
+
+static const char *titulo(const t_musica *m) {
+    return m ? m->titulo : "(nenhuma)";
+}
+
+/* O player nao expoe as pilhas nem a fila (encapsulamento): mostramos
+ * apenas o que a interface publica permite consultar. */
+static void mostrar(const char *acao, int ok, const t_player *p) {
+    printf("%-22s -> %-6s | atual: %-10s | proxima na fila: %s\n",
+           acao, ok ? "ok" : "falhou",
+           titulo(player_atual(p)), titulo(player_proxima(p)));
+}
+
+static void listar(void *carga) {
+    const t_musica *m = carga;
+    printf("  [%d] %s - %s (%ds)\n", m->id, m->titulo, m->artista, m->duracao);
+}
+
+int main(void) {
+    /* 1. Biblioteca: LSE dona das musicas. */
+    t_lse *biblioteca = lse_criar();
+    if (biblioteca == NULL) return 1;
+    lse_inserir_fim(biblioteca, musica_criar(1, "Musica A", "Artista 1", 180));
+    lse_inserir_fim(biblioteca, musica_criar(2, "Musica B", "Artista 2", 200));
+    lse_inserir_fim(biblioteca, musica_criar(3, "Musica C", "Artista 3", 220));
+
+    puts("Biblioteca:");
+    lse_percorrer(biblioteca, listar);
+    puts("");
+
+    t_musica *a = buscar(biblioteca, 1);
+    t_musica *b = buscar(biblioteca, 2);
+    t_musica *c = buscar(biblioteca, 3);
+    if (a == NULL || b == NULL || c == NULL) {
+        lse_destruir(biblioteca, musica_destruir);
+        return 1;
+    }
+
+    /* 2. Player: recebe apenas referencias da biblioteca. */
+    t_player *p = player_criar();
+    if (p == NULL) {
+        lse_destruir(biblioteca, musica_destruir);
+        return 1;
+    }
+
+    /* 3. Sequencia da simulacao do enunciado (slide 7). */
+    mostrar("Reproduzir A", player_reproduzir(p, a), p);
+    int ok = player_enfileirar(p, b) && player_enfileirar(p, c);
+    mostrar("Enfileirar B, C", ok, p);
+    mostrar("Proximo", player_proximo(p), p);
+    mostrar("Anterior", player_anterior(p), p);
+    mostrar("Proximo", player_proximo(p), p);
+    mostrar("Avancar (deve falhar)", player_avancar(p), p);
+
+    /* 4. Destruicao: o player libera so as suas estruturas;
+     *    a biblioteca, dona das musicas, libera as musicas. */
+    player_destruir(p);
+    printf("\nApos destruir o player, a biblioteca continua com %d musicas.\n",
+           lse_tamanho(biblioteca));
+    lse_destruir(biblioteca, musica_destruir);
+    return 0;
+}
+
+==================== src/fila.c ====================
+#include "fila.h"
+#include "lse.h"
+#include <stddef.h>
+#include <stdlib.h>
+
+struct fila { 
+    t_lse *lista; 
+};
+/* M08: implementar apenas delegando para lse_*. */
+t_fila *fila_criar(void) {
+    t_fila* nova = malloc(sizeof(t_fila));
+    if (nova == NULL) return NULL;
+
+    nova->lista = lse_criar();
+    if (nova->lista == NULL) {
+        free(nova);
+        return NULL;
+    }
+    return nova;
+ }
+
+int fila_enfileirar(t_fila *f, void *c) { 
+    if (f == NULL) return 0;
+    return lse_inserir_fim(f->lista,c);    
+}
+void *fila_desenfileirar(t_fila *f) { 
+    if (f == NULL) return NULL;
+    return lse_remover_inicio(f->lista);
+ }
+void *fila_frente(const t_fila *f) { 
+    if (f == NULL) return NULL;
+    return lse_primeiro(f->lista);
+}
+void fila_destruir(t_fila *f, void (*destroy)(void *)) {
+    if (f == NULL) return;
+    lse_destruir(f->lista, destroy);
+    free(f);
+    }
+
+
+==================== src/lse.c ====================
+#include "lse.h"
+#include <stddef.h>
+#include "stdlib.h"
+#include "assert.h"
+#include "stdbool.h"
+
+/* Representacao interna: NAO mover para lse.h. */
+typedef struct elem {
+    void *carga;
+    struct elem *prox;
+
+} t_elem;
+struct lse {
+    t_elem *inicio;
+    int tamanho;
+    t_elem *fim; /* M08 (otimizacao opcional): t_elem *fim; */
+};
+/* Stubs intencionalmente incompletos; testes devem falhar ate implementacao. */
+t_lse *lse_criar(void) {
+    t_lse *nova = malloc(sizeof(struct lse));
+    if (nova == NULL) return NULL; 
+
+    nova->inicio = NULL;
+    nova->tamanho = 0;
+    nova->fim = NULL;
+        return nova;
+    } /* TODO M02/M03 */
+
+int lse_tamanho(const t_lse *lista) {
+    assert(lista!=NULL);
+    return lista->tamanho;
+} /* TODO M03 */
+
+void *lse_primeiro(const t_lse *lista) {
+    if (lista == NULL || lista->inicio == NULL) {
+        return NULL;
+    }
+    return lista->inicio->carga;
+} /* TODO M03 */
+
+static t_elem* criar_elem_lse(void* carga) {
+    t_elem* novo = malloc(sizeof(t_elem));
+    if (novo == NULL) return NULL;
+
+    novo->carga = carga;
+    novo->prox = NULL;
+    return novo;
+}
+
+int lse_inserir_inicio(t_lse *lista, void *carga) { 
+    if (lista == NULL) return 0;
+
+    t_elem* novo = criar_elem_lse(carga);
+    if (novo == NULL) {
+        return 0;
+    }
+    if (lista->inicio == NULL) {
+        lista->inicio = novo;
+        lista->fim = novo;
+    } else {
+        novo->prox = lista->inicio;
+        lista->inicio = novo;
+    }
+    lista->tamanho++;
+    return 1;
+}
+/* TODO M04 */
+int lse_inserir_fim(t_lse *lista, void *carga) {
+    if (lista == NULL) return 0;
+
+    t_elem *novo = criar_elem_lse(carga);
+    if (novo == NULL) return 0;
+
+    if (lista->inicio == NULL) {
+        lista->inicio = novo;
+        lista->fim= novo;  
+    } else {
+        lista->fim->prox = novo;
+        lista->fim = novo;
+        
+       // t_elem *cam = lista->inicio;
+       // while (cam->prox != NULL) {
+         //   cam = cam->prox;
+       // }
+       // cam->prox = novo;
+    }
+    lista->tamanho++;
+    return 1;
+}
+
+void *lse_remover_inicio(t_lse *lista) {
+    if (lista == NULL || lista->tamanho == 0) {
+        return NULL;
+    }
+
+    t_elem *prim = lista->inicio;
+    lista->inicio = prim->prox;
+    lista->fim = (lista->inicio == NULL ? NULL : lista->fim);
+
+    void *carga = prim->carga;
+    lista->tamanho--;
+    free(prim);
+    return carga;
+}
+
+void *lse_buscar(const t_lse *lista, const void *chave, t_lse_comparador comparar) {
+    if (lista == NULL || comparar == NULL) return NULL;
+    t_elem *cam = lista->inicio;
+    while (cam != NULL) {
+        if (comparar(cam->carga, chave) == 0) {
+            return cam->carga;
+        } else {
+            cam = cam->prox;
+        }
+    }
+    return NULL;
+}
+
+void *lse_remover(t_lse *lista, const void *chave, t_lse_comparador comparar) {
+    if (lista == NULL || comparar == NULL) return NULL;
+    bool achou = false;
+    t_elem *cam = lista->inicio;
+    t_elem *ant = NULL;
+
+    while (!achou && cam != NULL) {
+        if (comparar(cam->carga, chave) == 0) {
+            achou = true;
+        } else {
+            ant = cam;
+            cam = cam->prox;
+        }
+    }
+    if (!achou) {
+        return NULL;
+    } else {
+        if (lista->inicio == cam) {
+            lista->inicio = cam->prox;
+        } else {
+            ant->prox = cam->prox;
+            
+        }
+        if (lista->fim==cam) {
+                lista->fim = ant;
+            }
+        void *carga = cam->carga;
+        lista->tamanho--;
+        free(cam);
+        return carga;
+    }
+}
+
+int lse_inserir_ordenado(t_lse *lista, void *nova_carga, t_lse_comparador comparar) {
+    if (lista == NULL || comparar == NULL) return 0;
+
+    t_elem *novo = criar_elem_lse(nova_carga);
+    if (novo == NULL) return 0;
+
+    t_elem *ant = NULL;
+    t_elem *cam = lista->inicio;
+
+    bool nao_encontrou_posicao = true;
+    while (cam != NULL && nao_encontrou_posicao) {
+        void *carga = cam->carga;
+        if (comparar(carga, nova_carga) <= 0) {
+        ant = cam;
+        cam = cam->prox;
+    } else {
+        nao_encontrou_posicao = false;
+    }
+    }
+    if(lista->inicio == NULL){
+        lista->inicio =novo;
+        lista->fim=novo;
+    } else if (ant == NULL) { // inserir no inicio
+        novo->prox = lista->inicio;
+        lista->inicio = novo;
+    } else { // inserir no final ou entre dois elementos
+        novo->prox = cam;
+        ant->prox = novo;
+        if (cam == NULL){
+            lista->fim=novo;
+        }
+    }
+    lista->tamanho++;
+    return 1;
+}
+
+void lse_percorrer(const t_lse *lista, t_visitar cb_visitar) {
+    if (lista == NULL || cb_visitar == NULL) return;
+
+    t_elem *cam = lista->inicio;
+    while (cam != NULL) {
+        cb_visitar(cam->carga);
+        cam = cam->prox;
+    }
+}
+
+void lse_destruir(t_lse *lista, t_lse_destruir_carga destruir_carga) {
+    if (lista == NULL) return;
+
+    t_elem *cam = lista->inicio;
+    while (cam != NULL) {
+        t_elem *prox = cam->prox;
+        if (destruir_carga != NULL) {
+            destruir_carga(cam->carga);
+        }
+        free(cam);
+        cam = prox;
+    
+    }
+    free(lista);
+} 
+
+==================== src/main.c ====================
+#include "miniplayer.h"
+int main(void) { miniplayer_exibir_apresentacao(); return 0; }
+
+==================== src/miniplayer.c ====================
+#include "miniplayer.h"
+#include <stdio.h>
+void miniplayer_exibir_apresentacao(void) {
+    puts("MiniPlayer — projeto progressivo ICC002");
+    puts("M01: implemente musica_criar e musica_destruir.");
+}
+
+==================== src/musica.c ====================
+#include "musica.h"
+#include <stdlib.h>
+#include <string.h>
+
+t_musica *musica_criar(int id, const char *titulo, const char *artista, int duracao) {
+    t_musica *m = malloc(sizeof(t_musica));
+    if (m == NULL) return NULL;
+
+    m->id = id;
+    m->duracao = duracao;
+    strncpy(m->titulo, titulo, sizeof(m->titulo) - 1);
+    m->titulo[sizeof(m->titulo) - 1] = '\0';
+    strncpy(m->artista, artista, sizeof(m->artista) - 1);
+    m->artista[sizeof(m->artista) - 1] = '\0';
+
+    return m;
+}
+
+void musica_destruir(void *carga) {
+    free(carga);
+}
+==================== src/pilha.c ====================
+#include "pilha.h"
+#include "lse.h"
+#include <stddef.h>
+#include <stdlib.h>
+#include <stdbool.h>
+
+struct pilha { 
+    t_lse *lista;
+    int altura;
+};
+
+static bool pilha_vazia(const t_pilha *p) {
+    return (p->altura==0);
+}
+
+/* M06: implementar apenas delegando para lse_*. */
+t_pilha *pilha_criar(void) { 
+    t_pilha *nova = malloc(sizeof(t_pilha));
+    if (nova == NULL) return NULL;
+
+    nova->lista = lse_criar();
+    if (nova->lista == NULL) {
+        free(nova);
+        return NULL;
+    }
+
+    nova->altura = 0;
+
+    return nova;
+
+}
+int pilha_empilhar(t_pilha *p, void *c) {
+     if (p == NULL) return 0; 
+    if (!lse_inserir_inicio(p->lista, c)) return 0;
+    p->altura++;
+    return 1;
+    }
+
+void *pilha_desempilhar(t_pilha *p) { 
+ if (p == NULL || pilha_vazia(p)) return NULL; 
+     void *carga = lse_remover_inicio(p->lista);
+    p->altura--;
+    return carga;
+
+}
+void *pilha_topo(const t_pilha *p) { 
+   if (p == NULL) return NULL;
+   return lse_primeiro(p->lista);
+}
+
+void pilha_destruir(t_pilha *p, t_pilha_destruir_carga destruir_carga) { 
+    if (p==NULL)
+        return;
+
+      lse_destruir(p->lista, destruir_carga);
+    free(p);
+    }
+    
+
+
+==================== src/player.c ====================
+#include "pilha.h"
+#include <stdlib.h>
+#include "player.h"
+#include "fila.h"
+
+struct player {
+    t_musica *atual;
+    t_pilha *historico;
+    t_pilha *avanco;
+    t_fila *fila;
+};
+
+t_player *player_criar(void) {
+    t_player *p = malloc(sizeof(t_player));
+    if (p == NULL) return NULL;
+
+    p->historico = pilha_criar();
+    if (p->historico == NULL) {
+        free(p);
+        return NULL;
+    }
+
+    p->avanco = pilha_criar();
+    if (p->avanco == NULL) {
+        pilha_destruir(p->historico, NULL);
+        free(p);
+        return NULL;
+    }
+    p->fila = fila_criar();
+    if (p->fila == NULL) {
+        pilha_destruir(p->avanco, NULL);
+        pilha_destruir(p->historico, NULL);
+        free(p);
+        return NULL;
+    }
+
+    p->atual = NULL;
+    return p;
+}
+
+int player_reproduzir(t_player *p, t_musica *m) {
+    if (p == NULL || m == NULL) return 0;
+    if (p->atual == m) return 1;
+    if (p->atual != NULL) {
+        if (pilha_empilhar(p->historico, p->atual) == 0) {
+            return 0;
+        }
+    }
+
+    p->atual = m;
+
+    while (pilha_topo(p->avanco) != NULL) {
+        pilha_desempilhar(p->avanco);
+    }
+
+    return 1;
+}
+
+int player_anterior(t_player *p) {
+    if (p == NULL) return 0;
+
+    t_musica *ant = pilha_topo(p->historico);
+    if (ant == NULL) return 0;
+
+    if (p->atual != NULL) {
+        if (pilha_empilhar(p->avanco, p->atual) == 0) {
+            return 0;
+        }
+    }
+
+    pilha_desempilhar(p->historico);
+    p->atual = ant;
+    return 1;
+}
+
+int player_avancar(t_player *p) {
+    if (p == NULL) return 0;
+
+    t_musica *prox = pilha_topo(p->avanco);
+    if (prox == NULL) return 0;
+
+    if (p->atual != NULL) {
+        if (pilha_empilhar(p->historico, p->atual) == 0) {
+            return 0;
+        }
+    }
+
+    pilha_desempilhar(p->avanco);
+    p->atual = prox;
+    return 1;
+}
+
+t_musica *player_atual(const t_player *p) {
+    if (p == NULL) return NULL;
+    return p->atual;
+}
+
+int player_enfileirar(t_player *p, t_musica *m) {
+    if (p == NULL || m == NULL) return 0;
+    return fila_enfileirar(p->fila, m);
+}
+
+t_musica *player_proxima(const t_player *p) {
+    if (p == NULL) return NULL;
+    return fila_frente(p->fila);
+}
+
+int player_proximo(t_player *p) {
+    if (p == NULL) return 0;
+
+    t_musica *prox = fila_frente(p->fila);
+    if (prox == NULL) return 0;
+
+    if (player_reproduzir(p, prox) == 0) {
+        return 0;
+}
+    fila_desenfileirar(p->fila);
+    return 1;
+}
+
+void player_destruir(t_player *p) {
+    if (p == NULL) return;
+   
+    pilha_destruir(p->historico, NULL);
+    pilha_destruir(p->avanco, NULL);
+    fila_destruir(p->fila, NULL);
+    free(p);
+}
+
+
+
+==================== missoes/M07/Makefile.incremental ====================
+M07_CFLAGS := -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude
+TESTES_MISSOES += test_m07
+.PHONY: test_m07
+build/test_m07_incremental: missoes/M07/test_m07.c src/player.c src/pilha.c src/fila.c src/lse.c include/player.h include/pilha.h include/fila.h include/lse.h include/musica.h
+	@mkdir -p build
+	$(CC) $(M07_CFLAGS) $(CFLAGS) $(filter %.c,$^) $(LDFLAGS) -o $@
+test_m07: build/test_m07_incremental
+	./build/test_m07_incremental
+
+==================== missoes/M09/CHECKLIST.md ====================
+# Checklist M09
+
+- [X] Checkpoint Git
+- [X] Fila privada no player
+- [X] Criação e destruição completas
+- [X] FIFO e navegação independentes
+- [X] Duplicatas e fila vazia
+- [X] Falha de reprodução preserva fila
+- [X] Testes M09 e regressão
+- [X] Demonstração com biblioteca
+- [X] Documentação e commit
+
+Verificação: André Luís de Souza Justino — 06/12/2026.
+- `make test_m09` → `M09: testes aprovados.`; `make test_missoes` → M02–M09 aprovadas.
+- ASan/UBSan limpo em `test_m09`; Valgrind sem vazamentos em `demo_m09`.
+- Falha de reprodução: verificada por inspeção (ordem consultar → reproduzir → retirar), pois o kit não simula falha de alocação.
+
+==================== missoes/M09/ENUNCIADO.md ====================
+# MiniPlayer — M09: Integração da fila de reprodução
+
+ICC002 | 02/12/2026 | Duplas | 100 minutos
+
+## Desafio
+Integre a fila FIFO da M08 ao controlador `player` da M07. A biblioteca continua sendo proprietária das músicas; o controlador recebe referências válidas, obtidas pela aplicação na biblioteca. Não implemente persistência nem exclusão de músicas nesta missão.
+
+## Interface incremental
+Preserve todas as operações da M07 em `include/player.h`. Acrescente:
+
+```c
+int player_enfileirar(t_player *p, t_musica *m);
+t_musica *player_proxima(const t_player *p);
+int player_proximo(t_player *p);
+```
+
+Em `src/player.c`, acrescente `t_fila *fila` à representação privada. Use somente as interfaces públicas de pilha e fila. Atualize criação e destruição para incluir a fila; em falha de criação, libere todos os recursos já alocados. Preserve `miniplayer_exibir_apresentacao` e os módulos anteriores.
+
+## Contratos
+- `player_enfileirar`: acrescenta uma referência não nula ao final; retorna 1 no sucesso e 0 em erro. Não muda a música atual nem as pilhas. Duplicatas são permitidas.
+- `player_proxima`: consulta a frente da fila sem retirar; retorna NULL se vazia ou controlador inválido.
+- `player_proximo`: reproduz a frente da fila e retira exatamente uma entrada; retorna 1 no sucesso. Fila vazia ou controlador NULL retorna 0 sem alteração. Se a reprodução falhar, preserve a fila e o estado anterior. Consulte antes de retirar.
+- `player_proximo` segue o contrato de `player_reproduzir` da M07: se a referência já for a atual, consome uma entrada da fila sem mudar histórico ou avanço. Se for diferente, a reprodução invalida o avanço. A primeira reprodução não empilha NULL.
+- `player_anterior` e `player_avancar` continuam navegando pelas pilhas, sem consumir a fila. Seleção direta por `player_reproduzir` também não consome a fila.
+- `player_destruir` libera estruturas, nunca as músicas. Não exclua músicas referenciadas. A fila e as pilhas não armazenam NULL.
+
+## Simulação
+Histórico e avanço: base → topo; fila: frente → fim.
+
+| Ação | Histórico | Atual | Avanço | Fila |
+|---|---|---|---|---|
+| Reproduzir A | — | A | — | — |
+| Enfileirar B, C | — | A | — | B,C |
+| Próximo | A | B | — | C |
+| Anterior | — | A | B | C |
+| Próximo | A | C | — | — |
+| Avançar | A | C | — | — |
+
+A última operação falha sem alterar o estado. Avançar no histórico não é o mesmo que consumir a fila.
+
+## Complexidade
+Enfileirar e consultar próxima: O(1), assumindo a otimização M08. Próximo: O(k+1), com k entradas no avanço a limpar quando a música muda. Anterior/avançar: O(1). Destruir: O(h+a+q), com h histórico, a avanço, q fila (mais custo constante). Custos assumem alocação constante.
+
+## Aceitação
+Execute `make test_m09` e `make test_missoes`. Preserve contratos anteriores, referências emprestadas e encapsulamento. Registre resultados em docs/arquitetura.md, contratos.md, diario-de-bordo.md e relatorio-testes.md. Testes não simulam falha de alocação: explique como a ordem das operações preserva o estado. Entregue commit e demonstração. Próxima missão: persistência em arquivos.
+
+==================== missoes/M09/INSTALACAO_SEGURA.md ====================
+# Instalação M09
+Na raiz do projeto, faça checkpoint Git e execute:
+```sh
+unzip -n MiniPlayer_M09_Incremental.zip -d .
+make test_m09
+make test_missoes
+```
+Se não configurou a inclusão automática, acrescente ao final do Makefile principal (uma única vez):
+```makefile
+-include $(wildcard missoes/M*/Makefile.incremental)
+```
+Alternativa: `make -f missoes/M09/Makefile.incremental test_m09`. Não substitua arquivos anteriores. Os testes só compilam após declarar as novas operações. Consulte o README anterior para o alvo agregado.
+
+==================== missoes/M09/Makefile.incremental ====================
+M09_CFLAGS := -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude
+TESTES_MISSOES += test_m09
+.PHONY: test_m09
+build/test_m09_incremental: missoes/M09/test_m09.c src/player.c src/pilha.c src/fila.c src/lse.c include/player.h include/pilha.h include/fila.h include/lse.h include/musica.h
+	@mkdir -p build
+	$(CC) $(M09_CFLAGS) $(CFLAGS) $(filter %.c,$^) $(LDFLAGS) -o $@
+test_m09: build/test_m09_incremental
+	./build/test_m09_incremental
+
+==================== missoes/M09/test_m09.c ====================
+#include <assert.h>
+#include <stdio.h>
+#include "player.h"
+static void integracao(void) {
+    t_musica a={.id=1}, b={.id=2}, c={.id=3};
+    t_player *p=player_criar(); assert(p);
+    assert(player_proxima(p)==NULL && player_proximo(p)==0);
+    assert(player_reproduzir(p,&a)==1);
+    assert(player_enfileirar(p,&b)==1 && player_enfileirar(p,&c)==1);
+    assert(player_atual(p)==&a && player_proxima(p)==&b);
+    assert(player_proxima(p)==&b);
+    assert(player_proximo(p)==1 && player_atual(p)==&b);
+    assert(player_proxima(p)==&c);
+    assert(player_anterior(p)==1 && player_atual(p)==&a);
+    assert(player_proxima(p)==&c);
+    assert(player_avancar(p)==1 && player_atual(p)==&b);
+    assert(player_proxima(p)==&c);
+    assert(player_anterior(p)==1 && player_atual(p)==&a);
+    assert(player_proximo(p)==1 && player_atual(p)==&c);
+    assert(player_avancar(p)==0 && player_proximo(p)==0);
+    assert(player_anterior(p)==1 && player_atual(p)==&a);
+    player_destruir(p);
+    assert(a.id==1 && b.id==2 && c.id==3);
+}
+static void limites(void) {
+    t_musica a={.id=1}, b={.id=2};
+    assert(player_enfileirar(NULL,&a)==0);
+    assert(player_proxima(NULL)==NULL && player_proximo(NULL)==0);
+    t_player *p=player_criar(), *q=player_criar(); assert(p && q);
+    assert(player_enfileirar(p,NULL)==0);
+    assert(player_enfileirar(p,&a)==1 && player_enfileirar(p,&a)==1);
+    assert(player_enfileirar(q,&b)==1);
+    assert(player_atual(p)==NULL);
+    assert(player_proximo(p)==1 && player_atual(p)==&a);
+    assert(player_proxima(p)==&a);
+    assert(player_proximo(p)==1 && player_proxima(p)==NULL);
+    assert(player_anterior(p)==0);
+    assert(player_enfileirar(p,&b)==1);
+    assert(player_reproduzir(p,&b)==1 && player_proxima(p)==&b);
+    assert(player_anterior(p)==1 && player_atual(p)==&a);
+    assert(player_enfileirar(p,&a)==1);
+    assert(player_proximo(p)==1 && player_atual(p)==&b);
+    assert(player_proxima(p)==&a);
+    player_destruir(p);
+    assert(player_proxima(q)==&b && player_atual(q)==NULL);
+    player_destruir(q);
+}
+int main(void) { integracao(); limites(); puts("M09: testes aprovados."); return 0; }
+
+==================== docs/arquitetura.md ====================
+# Arquitetura
+## Componentes
+| Módulo | Responsabilidade | Dependências |
+|---|---|---|
+| musica | Dados da música | biblioteca padrão |
+| lse | Nós genéricos e encadeamento | biblioteca padrão |
+| pilha | Política LIFO | lse |
+| fila | Política FIFO | lse |
+| miniplayer | Simulação e integração | demais TADs |
+ 
+## Diagrama de dependências
+MiniPlayer → (LSE, Pilha, Fila) → LSE → t_elem interno.
+ 
+## Decisões técnicas
+- **Por que `void *`?** Permite que a LSE armazene qualquer tipo de dado (`t_musica`, `int`, etc.) sem duplicar o código de encadeamento e sem que `lse.c` precise incluir `musica.h`. A lista não conhece o tipo da carga; quem conhece é o chamador, que fornece os callbacks de comparação, visita e destruição.
+- **Quem é dono das cargas?** A LSE é dona apenas dos seus nós (`t_elem`) e do descritor (`t_lse`). A carga pertence ao módulo que a criou (ex.: a biblioteca do MiniPlayer). Em `lse_destruir`, a lista aceita um callback opcional (`t_lse_destruir_carga`); se for `NULL`, libera apenas os nós.
+- **Como tratar referências compartilhadas?** Uma mesma música pode estar ao mesmo tempo na biblioteca, na fila de reprodução e no histórico. Apenas a estrutura dona da carga passa um callback destrutor em `lse_destruir`; as demais passam `NULL`, liberando só os próprios nós. Isso evita *double free*.
+- **Quando adicionar ponteiro `fim`?** Conforme o escopo da M04, `lse_inserir_fim` percorre a cadeia em O(n). Um ponteiro `fim` exigiria atualizá-lo em todas as remoções (inclusive da cauda), o que aumenta o risco de erro neste momento. Ele ficou reservado para a M08, onde foi implementado (ver seção M08).
+---
+ 
+## Missão M02 — Encapsulamento e tipos opacos
+- **Ocultamento de representação (`t_lse` e `t_elem`):** `include/lse.h` declara apenas `typedef struct lse t_lse;`. As definições de `struct lse` e de `t_elem` ficam privadas em `src/lse.c`. Assim, nenhum módulo externo consegue manipular `prox` ou `tamanho` diretamente e quebrar os invariantes da lista.
+## Missão M03 — Construção, encadeamento e percurso
+- **Desenho de encadeamento (inserção no início — LIFO na cabeça):**
+  1. Lista vazia: `inicio -> NULL` (`tamanho == 0`).
+  2. `lse_inserir_inicio(l, &A)`: `novo->prox = NULL`, `inicio -> [A|NULL]` (`tamanho == 1`).
+  3. `lse_inserir_inicio(l, &B)`: `novo->prox = inicio` (`[A]`), `inicio -> [B|*] -> [A|NULL]` (`tamanho == 2`).
+- **Percurso sem expor nós (`lse_percorrer`):** a lista itera internamente com `t_elem *cam` e chama `cb_visitar(cam->carga)`, entregando ao chamador apenas a carga genérica, nunca o nó.
+## Missão M04 — Operações por chave e remoção
+- **Inserção no fim (`lse_inserir_fim`):** sem ponteiro `fim`, percorre até o nó com `prox == NULL` e liga o novo nó ali. Em lista vazia, o novo nó passa a ser o `inicio`.
+- **Desenho de remoção (`lse_remover`):** a busca usa dois ponteiros, `ant` (anterior) e `cam` (atual).
+  - *Lista vazia:* `cam` começa em `NULL`, o laço não executa e a função retorna `NULL` sem alterar nada.
+  - *Elemento único (`inicio -> [A|NULL]`):* `lista->inicio = cam->prox` (`NULL`), libera o nó de `[A]`, `tamanho = 0`.
+  - *Cabeça em lista de 3 nós (`[A] -> [B] -> [C]`):* `lista->inicio = cam->prox` (`[B]`), libera o nó de `[A]`, `tamanho = 2`.
+  - *Meio (`[B]`):* `ant->prox = cam->prox` (`[A] -> [C]`), libera o nó de `[B]`, `tamanho = 2`.
+  - *Cauda (`[C]`):* `ant->prox = cam->prox` (`NULL`), libera o nó de `[C]`, `tamanho = 2`.
+  - Em todos os casos, apenas o **nó** é liberado; a carga é devolvida ao chamador.
+- **Ambiguidade do retorno `NULL`:** a M03 permite inserir carga `NULL`, e a M04 usa `NULL` para sinalizar "não encontrado", "lista vazia" ou "argumento inválido". Assim, não é possível distinguir uma falha de um nó encontrado cuja carga era `NULL`. Por isso, os testes de busca e remoção não usam cargas `NULL`. Uma API futura poderia retornar um código de status (`int`: `1` sucesso, `0` falha) e devolver a carga por um parâmetro de saída (`void **carga_saida`).
+## Missão M05 — Inserção ordenada
+- **Algoritmo (`lse_inserir_ordenado`):** usa três ponteiros: `novo` (nó alocado), `ant` (anterior) e `cam` (atual). O laço avança enquanto `comparar(cam->carga, nova_carga) <= 0`; ao parar, o novo nó é ligado entre `ant` e `cam`.
+- **Desenho dos quatro casos:**
+  - *Lista vazia:* `ant == NULL`, `cam == NULL` → `novo->prox = NULL`, `inicio -> [novo]`.
+  - *Início (`[20] -> [30]`, inserindo 10):* o laço para no primeiro nó, `ant == NULL` → `novo->prox = inicio`, `inicio = novo`.
+  - *Meio (`[10] -> [30]`, inserindo 20):* para em `cam = [30]`, `ant = [10]` → `novo->prox = cam`, `ant->prox = novo`.
+  - *Fim (`[10] -> [20]`, inserindo 30):* `cam` chega a `NULL`, `ant = [20]` → `novo->prox = NULL`, `ant->prox = novo`.
+- **Estabilidade:** como o laço usa `<= 0`, ele passa por todos os elementos com chave igual e o novo elemento entra **depois** deles, preservando a ordem de chegada.
+- **Comparador genérico:** `t_lse_comparador` decide a ordem; `lse.c` não conhece `t_musica`. Para ordenar por título, duração ou `id` basta trocar o callback, sem alterar a lista.
+- **Complexidade:** tempo O(n) no pior caso (inserção no fim ou percurso até a posição); O(1) no melhor caso (lista vazia ou inserção no início). Espaço O(1) extra além do nó alocado.
+## Missão M06 — TAD Pilha por composição
+- **Relação de composição:** `t_pilha` *tem uma* `t_lse` (`struct pilha { t_lse *lista; ... }`, privada em `src/pilha.c`). A pilha não reimplementa encadeamento: cada operação delega à interface pública de `lse.h` e nunca acessa `t_elem` nem os campos de `t_lse`, nem inclui `lse.c`. O topo da pilha é o `inicio` da lista.
+- **Mapeamento das operações:**
+  | Pilha | Delegação | Complexidade |
+  |---|---|---|
+  | `pilha_criar` | `lse_criar` | O(1) |
+  | `pilha_empilhar` | `lse_inserir_inicio` | O(1) |
+  | `pilha_desempilhar` | `lse_remover_inicio` | O(1) |
+  | `pilha_topo` | `lse_primeiro` | O(1) |
+  | `pilha_destruir` | `lse_destruir` | O(n), sem contar o custo do callback |
+- **Desenho da Atividade 1** (topo à esquerda):
+  1. vazia: `topo -> NULL`
+  2. empilhar A, B, C: `topo -> [C] -> [B] -> [A] -> NULL`
+  3. `pilha_topo` retorna C; pilha inalterada: `[C] -> [B] -> [A]`
+  4. `pilha_desempilhar` retorna C: `topo -> [B] -> [A]`
+  5. empilhar D: `topo -> [D] -> [B] -> [A]`
+  - **Ordem de saída restante:** D, B, A.
+- **Por que operar no início?** Inserir e remover na cabeça de uma LSE só altera `inicio` e um `prox`, sem percurso: O(1). Remover no fim exigiria percorrer até o penúltimo nó para atualizar seu `prox`, O(n) mesmo com ponteiro `fim`, pois a lista é simplesmente encadeada.
+- **Propriedade das cargas:** a pilha não copia cargas; é dona apenas do descritor `t_pilha` e (via LSE) dos nós. No futuro histórico, as músicas pertencem à biblioteca, então o histórico será destruído com `pilha_destruir(h, NULL)`, liberando só nós e descritor. Um callback só deve ser passado quando a pilha tiver propriedade exclusiva das cargas; caso contrário haveria *double free* na biblioteca.
+- **Composição × duplicação:** compor reaproveita código já testado (M02–M05), mantém um único ponto de correção do encadeamento e preserva o encapsulamento. Duplicar copiaria a lógica de nós para `pilha.c`, multiplicando bugs e manutenção.
+- **Contador `altura`:** a struct guarda também `altura`, atualizada apenas após sucesso de `lse_inserir_inicio`/`lse_remover_inicio`. Ele não acessa a representação da LSE e serve apenas para o teste de vazio em O(1) (`pilha_vazia`, função estática). Observamos que a informação equivale a `lse_tamanho`; a simplificação para `struct pilha { t_lse *lista; }` fica registrada como possível ajuste.
+## Missão M07 — Player com histórico e avanço
+- **Composição em dois níveis:** `t_player` *tem duas* `t_pilha` (`historico` e `avanco`), e cada `t_pilha` *tem uma* `t_lse`. A struct `player` é privada em `src/player.c`; `player.h` expõe só `typedef struct player t_player`. O player usa apenas a interface pública de `pilha.h`.
+- **Referências compartilhadas:** `atual` e as cargas das pilhas são ponteiros para músicas que pertencem à biblioteca (ou ao chamador). O player é dono apenas do descritor e das duas pilhas; `player_destruir` chama `pilha_destruir(..., NULL)`.
+- **Invariantes:**
+  1. Nenhuma pilha contém `NULL`.
+  2. Se `atual == NULL`, as duas pilhas estão vazias (estado inicial).
+  3. A sequência histórico (base→topo), atual, avanço (topo→base) é a ordem de navegação.
+  4. Após `reproduzir` de uma música diferente, o avanço está vazio.
+  5. Uma operação que falha não altera o estado.
+- **Ordem segura na transferência (anterior):** `ant = topo(historico)` → `empilhar(avanco, atual)` → se falhar, retorna 0 → `desempilhar(historico)`; `atual = ant`. Avançar é simétrico.
+- **Complexidade:**
+  | Operação | Custo |
+  |---|---|
+  | `player_criar` | O(1) |
+  | `player_reproduzir` | O(1) mesma música; O(k) com k = tamanho do avanço |
+  | `player_anterior` / `player_avancar` | O(1) |
+  | `player_atual` | O(1) |
+  | `player_destruir` | O(h + k), tamanhos das pilhas |
+
+## Missão M08 — TAD Fila e ponteiro `fim` na LSE
+- **Composição:** `t_fila` *tem uma* `t_lse` (`struct fila { t_lse *lista; }`, privada em `src/fila.c`). `fila.h` expõe apenas `typedef struct fila t_fila` e as 5 operações; nós e campos da lista não aparecem.
+- **Mapeamento FIFO → LSE:** frente = `inicio`, final = `fim`.
+  | Fila | LSE |
+  |---|---|
+  | `fila_criar` | `lse_criar` |
+  | `fila_enfileirar` | `lse_inserir_fim` |
+  | `fila_desenfileirar` | `lse_remover_inicio` |
+  | `fila_frente` | `lse_primeiro` |
+  | `fila_destruir` | `lse_destruir` |
+- **Simulação (atividade 1):**
+  1. enfileirar A, B, C: `inicio -> [A] -> [B] -> [C] -> NULL`, `fim -> [C]`
+  2. desenfileirar → A: `inicio -> [B] -> [C]`, `fim -> [C]`
+  3. desenfileirar → B: `inicio -> [C]`, `fim -> [C]` (um nó: `inicio == fim`)
+  4. enfileirar D: `inicio -> [C] -> [D]`, `fim -> [D]`
+  - **Ordem de saída restante:** C, D.
+- **Por que inserir no fim e remover no início (e não o contrário)?** Remover no fim de uma lista simplesmente encadeada exige achar o penúltimo nó (O(n)) mesmo com `fim`; já remover no início e inserir no fim são O(1) com o ponteiro `fim`.
+- **Otimização (Etapa B):** `struct lse { t_elem *inicio; int tamanho; t_elem *fim; }`. O campo é privado; `lse.h` não mudou.
+- **Justificativa por inspeção de código (atividade 5):** em `lse_inserir_fim` não há laço. O corpo executa um número fixo de instruções: alocar o nó, testar se a lista está vazia, fazer `lista->fim->prox = novo; lista->fim = novo;` e incrementar `tamanho`. O antigo laço `while (cam->prox != NULL)` foi removido (mantido apenas comentado para comparação). Logo, o custo não depende de n: O(1), assumindo `malloc` de custo constante. Os testes funcionais confirmam a correção, não a complexidade.
+- **Complexidade:**
+  | Operação | Antes | Depois |
+  |---|---|---|
+  | Enfileirar | O(n) | O(1) |
+  | Desenfileirar / frente | O(1) | O(1) |
+  | Inserir ordenado / remover por chave (pior caso) | O(n) | O(n) |
+  | Destruir | O(n) | O(n) |
+  Custos sem callbacks; o ponteiro extra ocupa O(1) de espaço por lista.
+- **Propriedade das cargas:** como na pilha, a fila não copia cargas. A futura fila de próximas músicas (M09) guardará referências da biblioteca e será destruída com `fila_destruir(f, NULL)`.
+
+
+## Missão M09 — Fila de reprodução integrada ao player
+- **Composição:** `struct player { t_musica *atual; t_pilha *historico; t_pilha *avanco; t_fila *fila; }`, privada em `src/player.c`. O player *tem* duas pilhas e uma fila e usa apenas `pilha.h` e `fila.h`; a LSE fica escondida dentro desses TADs.
+- **Propriedade:** a biblioteca (LSE de `t_musica *`) é a dona das músicas. A aplicação busca a referência na biblioteca e a entrega ao player; histórico, avanço e fila guardam apenas referências emprestadas e são destruídos com callback `NULL`.
+- **Diagrama:** aplicação → biblioteca (`t_lse`, dona das `t_musica`) e `t_player` → (histórico: `t_pilha`, avanço: `t_pilha`, fila: `t_fila`) → `t_lse`; `atual` e as cargas são referências emprestadas da biblioteca.
+- **Dois mecanismos independentes:** `anterior`/`avancar` navegam pelas pilhas (o que já foi tocado); `proximo` consome a fila (o que o usuário programou). Nenhum dos dois altera a estrutura do outro, exceto que `proximo` reproduz uma música e, por isso, segue o contrato de `player_reproduzir` (empilha a atual no histórico e invalida o avanço).
+- **Ordem em `player_proximo`:** consultar (`fila_frente`) → reproduzir (`player_reproduzir`) → só então retirar (`fila_desenfileirar`). A única operação que aloca memória é o empilhamento dentro de `reproduzir`; como ele acontece antes de qualquer alteração, uma falha retorna `0` com fila, histórico, atual e avanço intactos. Retirar da fila não aloca e não falha.
+- **Criação com rollback:** `player_criar` aloca descritor → histórico → avanço → fila; se uma etapa falhar, libera em ordem inversa o que já foi criado e retorna `NULL`.
+- **Simulação do enunciado (histórico/avanço base → topo; fila frente → fim):**
+  | Ação | Histórico | Atual | Avanço | Fila |
+  |---|---|---|---|---|
+  | Reproduzir A | — | A | — | — |
+  | Enfileirar B, C | — | A | — | B, C |
+  | Próximo | A | B | — | C |
+  | Anterior | — | A | B | C |
+  | Próximo | A | C | — | — |
+  | Avançar | A | C | — | — (falha, sem alteração) |
+  Reproduzida por `demo_m09.c` com músicas obtidas da biblioteca.
+- **Complexidade:**
+  | Operação | Custo |
+  |---|---|
+  | `player_enfileirar` / `player_proxima` | O(1) (ponteiro `fim` da M08) |
+  | `player_proximo` | O(k + 1), k = itens do avanço descartados quando a música muda |
+  | `player_anterior` / `player_avancar` | O(1) |
+  | `player_criar` | O(1) |
+  | `player_destruir` | O(h + a + q), histórico, avanço e fila |
+  Custos assumem `malloc`/`free` de custo constante.
+- **Limitação conhecida:** a exclusão de músicas da biblioteca não é tratada nesta missão; o chamador não deve excluir músicas referenciadas pelo player (atual, pilhas ou fila).
+
+==================== docs/contratos.md ====================
+# Contratos dos TADs
+Para **cada função**, preencher:
+- Nome e assinatura:
+- Pré-condições:
+- Pós-condições:
+- Valor de retorno em sucesso/falha:
+- Quem aloca/libera a memória:
+- Invariantes preservadas:
+- Testes associados:
+## Invariantes da LSE
+- `tamanho >= 0`.
+- `tamanho == 0` se e somente se `inicio == NULL`.
+- Há exatamente `tamanho` nós alcançáveis a partir de `inicio`.
+- O último nó aponta para `NULL` e não há ciclos.
+- **(M08)** Vazia: `inicio == NULL`, `fim == NULL`, `tamanho == 0`.
+- **(M08)** Não vazia: `inicio` e `fim` não nulos, `fim` alcançável a partir de `inicio` e `fim->prox == NULL`.
+- **(M08)** Com um único nó: `inicio == fim`.
+## Convenção sobre argumentos inválidos
+Usamos dois estilos, conforme o contrato de cada missão:
+- **Pré-condição verificada por `assert`:** a chamada com argumento inválido é considerada erro de programação e o programa aborta (ex.: `lse_tamanho`).
+- **Tratamento defensivo:** a função aceita o argumento inválido e retorna um valor de erro (`0` ou `NULL`) sem acessar memória indevida (ex.: `lse_inserir_inicio` e todas as funções da M04).
+Nas funções defensivas, a seção "Pré-condições" indica "Nenhuma", e o comportamento para entradas inválidas aparece em "Valor de retorno".
+ 
+---
+ 
+## Contratos — Missão M01
+### `t_musica *musica_criar(int id, const char *titulo, const char *artista, int duracao)`
+- **Pré-condições:** `titulo != NULL` e `artista != NULL` (strings terminadas em `'\0'`).
+- **Pós-condições:** Aloca um `t_musica` com os campos preenchidos. `titulo` e `artista` são copiados com `strncpy` e truncados em 79 caracteres, sempre terminando em `'\0'`.
+- **Valor de retorno:** Ponteiro válido em sucesso, ou `NULL` em falha de alocação.
+- **Memória:** Aloca um `t_musica`; o chamador libera com `musica_destruir`.
+- **Testes:** `tests/test_musica.c` (`test_musica`).
+### `void musica_destruir(void *carga)`
+- **Pré-condições:** `carga` foi criada por `musica_criar` (ou é `NULL`).
+- **Pós-condições:** A memória da música é liberada.
+- **Valor de retorno:** `void`.
+- **Memória:** Libera o `t_musica`. A assinatura com `void *` permite usá-la diretamente como callback de `lse_destruir`.
+- **Testes:** `test_musica`.
+---
+ 
+## Contratos — Missão M02
+### `t_lse *lse_criar(void)`
+- **Pré-condições:** Nenhuma.
+- **Pós-condições:** Aloca um descritor `t_lse` vazio com `inicio == NULL` e `tamanho == 0`.
+- **Valor de retorno:** Ponteiro válido para `t_lse` em sucesso, ou `NULL` em falha de alocação.
+- **Memória:** Aloca `struct lse`; liberada por `lse_destruir`.
+- **Invariantes:** `tamanho == 0` e `inicio == NULL`.
+- **Testes:** `test_m02`.
+### `int lse_tamanho(const t_lse *lista)`
+- **Pré-condições:** `lista != NULL` (verificada por `assert`; contrato adotado pela dupla, conforme permitido no enunciado da M03).
+- **Pós-condições:** Lista inalterada.
+- **Valor de retorno:** Número atual de nós (`>= 0`).
+- **Memória:** Não aloca nem libera memória.
+- **Invariantes:** Todas preservadas.
+- **Testes:** `test_m02`, `test_m03`, `test_m04`.
+### `void *lse_primeiro(const t_lse *lista)`
+- **Pré-condições:** Nenhuma (aceita `lista == NULL` ou lista vazia).
+- **Pós-condições:** Lista inalterada.
+- **Valor de retorno:** Carga do primeiro nó, ou `NULL` se `lista == NULL` ou vazia.
+- **Memória:** Não aloca nem libera memória.
+- **Invariantes:** Todas preservadas.
+- **Testes:** `test_m02`, `test_m03`.
+### `void lse_destruir(t_lse *lista, t_lse_destruir_carga destruir_carga)`
+- **Pré-condições:** Nenhuma (se `lista == NULL`, não faz nada).
+- **Pós-condições:** Todos os nós e o descritor são liberados. Se `destruir_carga != NULL`, o callback é chamado uma vez para cada carga antes de liberar o nó correspondente.
+- **Valor de retorno:** `void`.
+- **Memória:** Libera todos os `t_elem` e `struct lse`; as cargas só são liberadas se `destruir_carga != NULL`. A função não presume que as cargas foram alocadas dinamicamente.
+- **Invariantes:** Estrutura completamente desalocada; o ponteiro `lista` não deve mais ser usado.
+- **Testes:** `test_m02`, `test_m03` (`teste_destruicao_com_callback`).
+---
+ 
+## Contratos — Missão M03
+### `int lse_inserir_inicio(t_lse *lista, void *carga)`
+- **Pré-condições:** Nenhuma. `carga == NULL` é aceita (decisão da dupla: um nó com carga nula continua sendo um nó da estrutura).
+- **Pós-condições:** Em sucesso, um novo nó passa a ser o `inicio`, apontando para o antigo primeiro nó, e `tamanho` aumenta em 1. Em falha, a lista não é alterada.
+- **Valor de retorno:** `1` em sucesso; `0` se `lista == NULL` ou se a alocação falhar.
+- **Memória:** Aloca um `t_elem`.
+- **Invariantes:** Preservadas; após sucesso, `inicio != NULL` e `tamanho > 0`.
+- **Testes:** `test_m03` (`teste_encadeamento_e_percurso`, `teste_carga_generica`, chamada com `NULL` em `main`).
+### `void lse_percorrer(const t_lse *lista, t_visitar cb_visitar)`
+- **Pré-condições:** Nenhuma. Se `lista == NULL` ou `cb_visitar == NULL`, retorna sem fazer nada, conforme o enunciado da M03.
+- **Pós-condições:** Chama `cb_visitar(carga)` uma vez para cada nó, do primeiro ao último, sem modificar a lista. Em lista vazia, o callback não é chamado.
+- **Valor de retorno:** `void`.
+- **Memória:** Não aloca nem libera memória.
+- **Invariantes:** Todas preservadas.
+- **Testes:** `test_m03` (`teste_lista_vazia`, `teste_encadeamento_e_percurso`); também usada como verificador em todos os cenários do `test_m04`.
+- **Observação:** inicialmente usamos `assert(lista != NULL)`, como visto em aula; depois trocamos pelo tratamento defensivo, conforme o enunciado da M03. Nenhum teste chama a função com `NULL`.
+---
+ 
+## Contratos — Missão M04
+### `int lse_inserir_fim(t_lse *lista, void *carga)`
+- **Pré-condições:** Nenhuma (tratamento defensivo).
+- **Pós-condições:** Em sucesso, o novo nó é ligado após o último nó (ou vira o `inicio`, se a lista estava vazia) e `tamanho` aumenta em 1. A ordem dos demais nós é preservada.
+- **Valor de retorno:** `1` em sucesso; `0` se `lista == NULL` ou se a alocação falhar.
+- **Memória:** Aloca um `t_elem`.
+- **Complexidade:** O(n) até a M07 (percurso até o último nó); **O(1) a partir da M08**, pois o novo nó é ligado diretamente em `fim->prox` (ver seção M08).
+- **Invariantes:** O último nó aponta para `NULL`; `tamanho` igual ao número de nós.
+- **Testes:** `test_m04` (`teste_inserir_fim_e_buscar`, `teste_argumentos_invalidos`).
+### `void *lse_buscar(const t_lse *lista, const void *chave, t_lse_comparador comparar)`
+- **Pré-condições:** Nenhuma (tratamento defensivo). O comparador não deve alterar a carga nem a chave.
+- **Pós-condições:** Lista inalterada.
+- **Valor de retorno:** A **primeira** carga para a qual `comparar(carga, chave) == 0`; `NULL` se não encontrar, se a lista estiver vazia, ou se `lista == NULL` ou `comparar == NULL`.
+- **Memória:** Não aloca nem libera memória.
+- **Invariantes:** Todas preservadas.
+- **Testes:** `test_m04` (`teste_inserir_fim_e_buscar`, `teste_generico_musicas`, `teste_argumentos_invalidos`).
+### `void *lse_remover(t_lse *lista, const void *chave, t_lse_comparador comparar)`
+- **Pré-condições:** Nenhuma (tratamento defensivo). O comparador não deve alterar a carga nem a chave.
+- **Pós-condições:** Remove apenas o **primeiro** nó correspondente, religando `inicio` (se for a cabeça) ou `ant->prox` (nos demais casos), e diminui `tamanho` em 1. Se não encontrar, a lista não é alterada.
+- **Valor de retorno:** Carga do nó removido; `NULL` se não encontrar, ou se `lista == NULL` ou `comparar == NULL`.
+- **Memória:** Libera **apenas o nó**; a responsabilidade pela carga volta ao chamador.
+- **Invariantes:** Encadeamento contínuo, sem nós perdidos; se `tamanho == 0`, `inicio == NULL`.
+- **Testes:** `test_m04` (`teste_remover_cabeca_meio_cauda`, `teste_remover_inicio`, `teste_generico_musicas`, `teste_argumentos_invalidos`).
+### `void *lse_remover_inicio(t_lse *lista)`
+- **Pré-condições:** Nenhuma (tratamento defensivo).
+- **Pós-condições:** Se a lista não estiver vazia, remove o primeiro nó, faz `inicio = antigo_inicio->prox` e diminui `tamanho` em 1.
+- **Valor de retorno:** Carga do antigo primeiro nó; `NULL` se a lista estiver vazia ou se `lista == NULL`.
+- **Memória:** Libera **apenas o nó**.
+- **Invariantes:** Se `tamanho == 0`, `inicio == NULL`.
+- **Testes:** `test_m04` (`teste_remover_inicio`, `teste_argumentos_invalidos`).
+
+---
+
+## Contratos — Missão M05
+### `int lse_inserir_ordenado(t_lse *lista, void *nova_carga, t_lse_comparador comparar)`
+- **Pré-condições:** A lista já está ordenada pelo **mesmo** critério de `comparar`. Corrigir uma lista desordenada não é responsabilidade da operação. `lista == NULL` e `comparar == NULL` são tratados de forma defensiva (ver retorno).
+- **Pós-condições:** Em sucesso, o novo nó é inserido antes do primeiro nó cuja carga é **maior** que `nova_carga`, ou no fim se não houver; a lista continua ordenada e `tamanho` aumenta exatamente 1. Em empates, o novo elemento fica **depois** dos já existentes (inserção estável). Em falha, a lista não é alterada.
+- **Comparação:** chamada como `comparar(carga_existente, nova_carga)`. Aqui os dois argumentos são **cargas** (na busca da M04, o segundo argumento era uma chave). O retorno é negativo, zero ou positivo.
+- **Valor de retorno:** `1` em sucesso; `0` se `lista == NULL`, `comparar == NULL` ou se a alocação do nó falhar.
+- **Memória:** Aloca um `t_elem`; **não** copia a carga nem assume sua propriedade.
+- **Complexidade:** O(n) de tempo e O(1) de espaço extra.
+- **Invariantes:** `inicio` aponta para o menor elemento (ou `NULL` se vazia); nenhum nó fica inacessível; não há ciclos; o último nó aponta para `NULL`.
+- **Testes:** `test_m05` (`teste_vazia_inicio_meio_fim`, `teste_duplicados_estaveis`, `teste_invalido_e_reinsercao`).
+
+---
+
+## Contratos — Missão M06 (`include/pilha.h`)
+Invariantes gerais: `pilha->lista != NULL` para toda pilha válida; o topo é o primeiro elemento da lista; `altura == lse_tamanho(pilha->lista)`. Cargas devem ser não nulas (`NULL` é ambíguo com "pilha vazia"); a pilha não as copia.
+### `t_pilha *pilha_criar(void)`
+- **Pós-condições:** Pilha vazia, com lista vazia própria.
+- **Valor de retorno:** Ponteiro para a nova pilha; `NULL` em falha.
+- **Memória:** Aloca `t_pilha` e, via `lse_criar`, o descritor da lista. Se `lse_criar` falhar, o `t_pilha` já alocado é liberado (sem vazamento em falha parcial).
+- **Complexidade:** O(1).
+- **Testes:** `test_m06` (todos os cenários).
+### `int pilha_empilhar(t_pilha *pilha, void *carga)`
+- **Pré-condições:** `carga != NULL` (convenção da missão, não validada). `pilha == NULL` é tratado defensivamente.
+- **Pós-condições:** Em sucesso, `carga` passa a ser o topo e a altura aumenta 1. Em falha, a pilha não muda.
+- **Valor de retorno:** `1` em sucesso; `0` se `pilha == NULL` ou se `lse_inserir_inicio` falhar.
+- **Memória:** Aloca um nó (na LSE); não copia a carga.
+- **Complexidade:** O(1).
+- **Testes:** `lifo`, `independentes`, `propriedade`, `invalidos`, `intercalacao`.
+### `void *pilha_desempilhar(t_pilha *pilha)`
+- **Pós-condições:** Se não vazia, remove o topo e a altura diminui 1.
+- **Valor de retorno:** Carga do topo; `NULL` se vazia ou `pilha == NULL`.
+- **Memória:** Libera só o nó; a carga **não** é liberada e volta ao chamador.
+- **Complexidade:** O(1).
+- **Testes:** `lifo`, `propriedade`, `invalidos`, `intercalacao`.
+### `void *pilha_topo(const t_pilha *pilha)`
+- **Pós-condições:** Pilha inalterada (consulta não destrutiva; chamadas repetidas retornam a mesma carga).
+- **Valor de retorno:** Carga do topo; `NULL` se vazia ou `pilha == NULL`.
+- **Memória:** Não aloca nem libera.
+- **Complexidade:** O(1).
+- **Testes:** `lifo`, `independentes`, `intercalacao`, `invalidos`.
+### `void pilha_destruir(t_pilha *pilha, void (*destruir_carga)(void *))`
+- **Pré-condições:** Se `destruir_carga != NULL`, cada carga restante deve ter propriedade exclusiva da pilha.
+- **Pós-condições:** Lista e descritor liberados; o ponteiro fica inválido. `pilha == NULL` não tem efeito.
+- **Memória:** Repassa o callback a `lse_destruir` (chamado uma vez por carga restante; nunca para cargas já desempilhadas) e libera o `t_pilha`. Com callback `NULL`, só nós e descritor são liberados (referências emprestadas, como o futuro histórico).
+- **Complexidade:** O(n), sem contar o custo do callback.
+- **Testes:** `propriedade` (callback chamado 2 vezes; 0 vezes em pilha vazia), `invalidos`.
+## Missão M07 — Player
+### `t_player *player_criar(void)`
+- **Pós-condições:** Sem música atual; histórico e avanço vazios.
+- **Valor de retorno:** Novo player ou `NULL` em falha.
+- **Memória:** Aloca descritor e duas pilhas; se a 2ª pilha falhar, libera a 1ª e o descritor.
+- **Complexidade:** O(1).
+### `int player_reproduzir(t_player *p, t_musica *m)`
+- **Pré-condições:** `m` deve continuar válida enquanto referenciada.
+- **Pós-condições:** Se `m == atual`, nada muda (avanço preservado). Senão, a atual (se existir) vai para o topo do histórico, `atual = m` e o avanço fica vazio. Em falha, nada muda.
+- **Valor de retorno:** `1` em sucesso; `0` se `p` ou `m` for `NULL` ou se empilhar falhar.
+- **Memória:** Pode alocar um nó; não copia nem libera músicas.
+- **Complexidade:** O(1) ou O(k), k = tamanho do avanço.
+### `int player_anterior(t_player *p)` / `int player_avancar(t_player *p)`
+- **Pós-condições:** Se a origem (histórico / avanço) não estiver vazia, a atual vai para o destino (avanço / histórico) e o topo da origem vira a atual. Caso contrário, ou em falha de empilhamento, nada muda.
+- **Valor de retorno:** `1` se navegou; `0` se `p == NULL`, origem vazia ou falha.
+- **Complexidade:** O(1).
+### `t_musica *player_atual(const t_player *p)`
+- **Valor de retorno:** Referência atual; `NULL` sem música ou com `p == NULL`. Não altera o player.
+- **Complexidade:** O(1).
+### `void player_destruir(t_player *p)`
+- **Pós-condições:** Pilhas e descritor liberados; músicas intactas. `p == NULL` não tem efeito.
+- **Complexidade:** O(h + k).
+- **Testes (todas):** `navegacao`, `independentes`, `invalidos`, `teste_proprio_ciclo_e_heap`.
+---
+
+## Contratos — Missão M08 (`include/fila.h`)
+Todas as funções da fila delegam à LSE pela interface pública; `struct fila { t_lse *lista; }` é privada em `src/fila.c`. Tratamento defensivo: fila `NULL` gera `0`/`NULL` ou nenhum efeito.
+
+### `t_fila *fila_criar(void)`
+- **Pré-condições:** Nenhuma.
+- **Pós-condições:** Fila vazia, com a LSE interna criada por `lse_criar`.
+- **Valor de retorno:** Ponteiro para a fila; `NULL` em falha. Se `lse_criar` falhar, o descritor já alocado é liberado (sem vazamento parcial).
+- **Memória:** Aloca o descritor `t_fila` e (via LSE) o `t_lse`; liberados por `fila_destruir`.
+- **Complexidade:** O(1).
+- **Testes:** `test_m08` (`fifo`, `propriedade`).
+
+### `int fila_enfileirar(t_fila *fila, void *carga)`
+- **Pré-condições:** Nenhuma (defensiva). Cargas devem ser não nulas por convenção (ver observação).
+- **Pós-condições:** Em sucesso, a carga passa a ser a última da fila (`lse_inserir_fim`). Em falha, a fila não é alterada.
+- **Valor de retorno:** `1` em sucesso; `0` se `fila == NULL` ou a alocação do nó falhar.
+- **Memória:** Aloca um nó; a carga **não** é copiada (a fila guarda a referência).
+- **Complexidade:** O(n) antes da otimização; **O(1)** depois (ponteiro `fim`).
+- **Testes:** `test_m08` (`fifo`).
+
+### `void *fila_desenfileirar(t_fila *fila)`
+- **Pré-condições:** Nenhuma (defensiva).
+- **Pós-condições:** Remove o primeiro elemento (`lse_remover_inicio`); se era o único, a fila fica vazia (`inicio == fim == NULL`).
+- **Valor de retorno:** A carga mais antiga; `NULL` se a fila estiver vazia ou for `NULL`.
+- **Memória:** Libera apenas o nó; a carga volta a ser responsabilidade do chamador.
+- **Complexidade:** O(1).
+- **Testes:** `test_m08` (`fifo`, `propriedade`).
+
+### `void *fila_frente(const t_fila *fila)`
+- **Pré-condições:** Nenhuma (defensiva).
+- **Pós-condições:** Fila inalterada (chamadas repetidas devolvem a mesma carga).
+- **Valor de retorno:** A carga da frente (`lse_primeiro`); `NULL` se vazia ou `NULL`.
+- **Complexidade:** O(1).
+- **Testes:** `test_m08` (`fifo`).
+
+### `void fila_destruir(t_fila *fila, void (*destruir_carga)(void *))`
+- **Pré-condições:** Nenhuma; `fila == NULL` não faz nada.
+- **Pós-condições:** Libera nós, a LSE e o descritor (`lse_destruir` + `free`). O callback opcional é chamado uma vez para cada carga **ainda presente**; cargas já desenfileiradas não são tocadas.
+- **Memória:** Com `NULL`, libera só a estrutura (cargas emprestadas, ex.: músicas da biblioteca).
+- **Complexidade:** O(n), desconsiderando o custo do callback.
+- **Testes:** `test_m08` (`propriedade`: `liberadas == 1`).
+
+**Observação sobre cargas `NULL`:** a fila mantém a política da LSE e aceita a inserção, mas `fila_frente`/`fila_desenfileirar` devolvendo `NULL` ficariam ambíguos com fila vazia. Por convenção, não enfileiramos `NULL`.
+
+### Revisão dos contratos da LSE com o ponteiro `fim`
+A API e os contratos anteriores não mudaram; apenas a representação privada ganhou `t_elem *fim`. Efeito em cada operação que altera a estrutura:
+| Operação | Atualização de `fim` | Custo |
+|---|---|---|
+| `lse_criar` | `fim = NULL` | O(1) |
+| `lse_inserir_inicio` | se a lista estava vazia, `fim = novo` | O(1) |
+| `lse_inserir_fim` | vazia: `inicio = fim = novo`; senão `fim->prox = novo; fim = novo` | **O(1)** |
+| `lse_inserir_ordenado` | vazia: `fim = novo`; se inserido após o último (`cam == NULL`, inclusive em empate), `fim = novo` | O(n) |
+| `lse_remover_inicio` | se a lista ficou vazia, `fim = NULL` | O(1) |
+| `lse_remover` | se o removido era `fim`, `fim = ant` (`NULL` se era o único) | O(n) |
+| `lse_destruir` | descritor liberado | O(n) |
+
+Em todas as falhas (argumento inválido ou `malloc` falhando), o retorno acontece antes de qualquer ponteiro ser alterado.
+
+
+---
+
+## Contratos — Missão M09 (`include/player.h`, fila de reprodução)
+As operações da M07 foram preservadas sem mudança de assinatura. A representação privada ganhou `t_fila *fila`. Invariante: atual, histórico, avanço e fila nunca guardam `NULL` (exceto `atual` antes da primeira reprodução).
+
+### `t_player *player_criar(void)` (revisado)
+- **Pré-condições:** Nenhuma.
+- **Pós-condições:** Player sem música atual, com histórico, avanço e fila vazios.
+- **Valor de retorno:** Ponteiro válido; `NULL` em falha. Em falha parcial, os recursos já alocados são liberados em ordem inversa (fila → avanço → histórico → descritor).
+- **Memória:** Aloca descritor, duas pilhas e uma fila; todos liberados por `player_destruir`.
+- **Complexidade:** O(1).
+- **Testes:** `integracao`, `limites`.
+
+### `int player_enfileirar(t_player *p, t_musica *m)`
+- **Pré-condições:** `m` é uma referência válida obtida na biblioteca (defensiva para `NULL`).
+- **Pós-condições:** Em sucesso, `m` vai para o final da fila. Música atual, histórico e avanço não mudam. Duplicatas são permitidas.
+- **Valor de retorno:** `1` em sucesso; `0` se `p == NULL`, `m == NULL` ou falha de alocação (fila inalterada).
+- **Memória:** Aloca um nó da fila; a música não é copiada.
+- **Complexidade:** O(1).
+- **Testes:** `integracao`, `limites`.
+
+### `t_musica *player_proxima(const t_player *p)`
+- **Pré-condições:** Nenhuma (defensiva).
+- **Pós-condições:** Nada muda; chamadas repetidas devolvem a mesma referência.
+- **Valor de retorno:** Frente da fila; `NULL` se a fila estiver vazia ou `p == NULL`.
+- **Memória:** Não aloca nem libera.
+- **Complexidade:** O(1).
+- **Testes:** `integracao`, `limites`.
+
+### `int player_proximo(t_player *p)`
+- **Pré-condições:** Nenhuma (defensiva). As referências na fila devem continuar válidas.
+- **Pós-condições:** Reproduz a frente da fila com o contrato de `player_reproduzir` e retira exatamente uma entrada.
+  - Se a frente já é a atual: só consome a entrada; histórico e avanço não mudam.
+  - Se é diferente: a atual (se houver) vai para o histórico e o avanço é esvaziado. A primeira reprodução não empilha `NULL`.
+- **Valor de retorno:** `1` em sucesso; `0` se `p == NULL`, a fila estiver vazia ou a reprodução falhar. Em todos esses casos, nada é alterado.
+- **Memória:** Pode alocar um nó no histórico; libera apenas o nó retirado da fila, nunca a música.
+- **Ordem:** consultar → reproduzir → retirar. Retirar não aloca, então não pode falhar depois da reprodução.
+- **Complexidade:** O(k + 1), k = tamanho do avanço quando a música muda.
+- **Testes:** `integracao`, `limites`.
+
+### Operações da M07 na presença da fila
+- `player_reproduzir`: seleção direta **não** consome a fila (ex.: `limites`, `b` continua na frente após `player_reproduzir(p, &b)`).
+- `player_anterior` / `player_avancar`: navegam só pelas pilhas; a fila fica intacta.
+- `player_destruir`: libera histórico, avanço, fila e descritor com callback `NULL`; nenhuma música é liberada. Complexidade O(h + a + q).
+
+==================== docs/diario-de-bordo.md ====================
+# Diário de bordo
+## Missão M01 — 09/11
+- **Integrantes e papéis:** José Henrique da Cruz Costa (Implementação e organização do repositório) e André Luís de Souza Justino (Testes e revisão de contratos).
+- **Objetivo:** Implementar o TAD `t_musica` (criação e destruição de uma música).
+- **O que implementamos:** `musica_criar` e `musica_destruir` em `src/musica.c`.
+- **Decisão técnica e justificativa:** Cópia de `titulo` e `artista` com `strncpy` limitado ao tamanho do vetor e terminação `'\0'` forçada, evitando estouro de buffer com textos longos. `musica_destruir` recebe `void *` para poder ser usada como callback de `lse_destruir`.
+- **Problema encontrado e solução:** Nenhum problema registrado até esse momento.
+- **Evidências de testes:** `./build/test_musica` -> `test_musica: OK`.
+- **Próxima ação:** Definir a interface e os contratos da lista (M02).
+## Missão M02 — 11/11
+- **Integrantes e papéis:** José Henrique (Documentação e validação) e André Luís de Souza Justino (Implementação do tipo opaco).
+- **Objetivo:** Definir o tipo opaco `t_lse` e implementar criação, consulta e destruição de lista vazia.
+- **O que implementamos:** `lse_criar`, `lse_tamanho`, `lse_primeiro` e `lse_destruir` em `src/lse.c`, mantendo `t_elem` e `struct lse` privados.
+- **Decisão técnica e justificativa:** Tipo opaco em `include/lse.h` para impedir que outros módulos dependam da estrutura interna da lista.
+- **Problema encontrado e solução:** Nenhum conflito na instalação incremental via `missoes/M02/Makefile.incremental`.
+- **Evidências de testes:** `./build/m02_incremental` -> `M02: teste de contrato passou.`
+- **Próxima ação:** Implementar encadeamento de nós e percurso por callback (M03).
+## Missão M03 — 16/11
+- **Integrantes e papéis:** José Henrique da Cruz Costa (Implementação de encadeamento e percurso e relatório) e André Luís de Souza Justino (Escrita dos testes unitários e relatório).
+- **Objetivo:** Implementar inserção na cabeça, percurso via callback e destruição de nós com callback opcional para cargas.
+- **O que implementamos:** `lse_inserir_inicio`, `lse_percorrer` e a versão completa de `lse_destruir`, além dos casos de teste em `missoes/M03/test_m03.c`.
+- **Decisão técnica e justificativa:** Permitir `carga == NULL` na inserção (um nó continua sendo um nó) e delegar a liberação da carga ao callback opcional de `lse_destruir`. Em `lse_percorrer`, inicialmente mantivemos `assert(lista != NULL)` como pré-condição, conforme visto em aula; durante a M04, antes da entrega M01–M04, trocamos por `if (lista == NULL || cb_visitar == NULL) return;`, seguindo o enunciado da M03 (não fazer nada para lista nula).
+- **Problema encontrado e solução:** O `test_m03.c` fornecido pelo professor vinha com as funções de teste contendo apenas `assert(1==0)`, para garantir que os testes esperados falhassem até serem implementados (confirmado pelo professor em 20/11). Escrevemos os testes de lista vazia, inserção com ordem LIFO, carga genérica e destruição com callback, até todos passarem.
+- **Evidências de testes:** `./build/test_m03_incremental` -> `M03: todos os testes passaram.`
+- **Próxima ação:** Implementar inserção no fim, busca e remoção por chave (M04).
+## Missão M04 — 18/11
+- **Integrantes e papéis:** José Henrique da Cruz Costa (Depuração, testes incrementais e documentação) e André Luís de Souza Justino (Implementação da busca/remoção e documentação).
+- **Objetivo:** Implementar `lse_inserir_fim`, `lse_buscar`, `lse_remover` e `lse_remover_inicio` com comparador genérico.
+- **O que implementamos:** As quatro operações em `src/lse.c` e os cenários de cabeça, meio, cauda, chave ausente, argumentos inválidos e registro do tipo `musica_t` em `missoes/M04/test_m04.c`.
+- **Decisão técnica e justificativa:** Separar a liberação do nó (`free(cam)`) da propriedade da carga: a carga removida é devolvida ao chamador, que decide se deve liberá-la.
+- **Problema encontrado e solução:** O teste `teste_argumentos_invalidos` falhava com `Assertion 'lista != NULL' failed` em `lse_inserir_fim`. O teste espera retorno `0`/`NULL` para `lista == NULL`, conforme o contrato do enunciado da M04, mas a função abortava no `assert`. Substituímos os `assert` das quatro funções da M04 por verificações com `if`, e acrescentamos a verificação de `comparar == NULL` em `lse_buscar` e `lse_remover` (sem ela, a chamada com comparador nulo causaria falha de segmentação). Os testes da M02 e M03 continuaram passando.
+- **Evidências de testes:** `make test_missoes` -> M02, M03 e M04 aprovados. Execução com AddressSanitizer sem erros nem vazamentos.
+- **Controle de versão e itens não marcados nos checklists:** Nas missões M01 a M03, não entendemos que os checklists pediam commits (ou cópias de segurança) antes de começar e ao concluir cada missão. Focamos diretamente na implementação do código e na execução dos testes, sem salvar checkpoints intermediários. O repositório Git foi criado apenas nesta entrega, com um commit contendo o estado completo das missões M01 a M04. Por isso, deixamos desmarcados os itens de commit/checkpoint dos checklists da M02, M03 e M04, já que não foram realizados no momento previsto. A partir da M06 e as demais entregas iremos nos atentar melhor e faremos um commit antes de começar e outro ao concluir cada missão.
+- **Próxima ação:** Inserção ordenada e ampliação dos testes (M05).
+## Missão M05 — 23/11
+- **Integrantes e papéis:** José Henrique da Cruz Costa (Implementação de `lse_inserir_ordenado` e escrita do `test_m05.c`) e André Luís de Souza Justino (Revisão, documentação e checklist).
+- **Objetivo:** Implementar a inserção ordenada genérica e estável, mantendo `t_elem` privado e `tamanho` correto.
+- **O que implementamos:** `lse_inserir_ordenado` em `src/lse.c` e os testes de `missoes/M05/test_m05.c` (lista vazia, início, meio, fim, empates estáveis com registros `musica_t`, argumentos inválidos e remoção seguida de reinserção).
+- **Decisão técnica e justificativa:** O laço avança enquanto `comparar(atual, nova) <= 0`; o uso de `<=` (e não `<`) garante a estabilidade, pois elementos de mesma chave ficam na ordem de chegada. Argumentos inválidos são tratados de forma defensiva (retorno `0`), seguindo o padrão da M04.
+- **Problema encontrado e solução:** (1) O `test_m05.c` do kit veio com `assert(1==0)` em todos os testes (falha inicial proposital). (2) Escritos os testes, a versão da função feita em aula falhou no teste de empates: a condição `(nao_encontrou_posicao) < 0` é sempre falsa (o compilador avisou com `-Wbool-compare`), então o laço nunca executava e todo elemento ia para o início; além disso, `novo->prox = cam->prox` perderia o nó `cam` e causaria falha de segmentação ao inserir no fim. Corrigimos para `&& nao_encontrou_posicao` e `novo->prox = cam`. (3) Na correção, os argumentos ficaram como `comparar(nova, atual) <= 0`, o que ordenava ao contrário; ajustamos para `comparar(atual, nova) <= 0`, conforme o contrato. Após isso, todos os cenários do `test_m05` passaram.
+- **Reflexões da missão:**
+  - *Por que inserir no início é O(1) e a ordenada é O(n)?* No início só mudam `novo->prox` e `inicio`; na ordenada é preciso percorrer até achar a posição, que no pior caso é o fim.
+  - *Risco de critérios diferentes na mesma lista:* a pré-condição de lista ordenada deixa de valer e as inserções seguintes ficam em posições sem sentido.
+  - *Comparador:* permite ordenar por título, duração ou `id` apenas trocando o callback, sem mudar `lse.c`.
+  - *Chaves iguais:* mantêm a ordem relativa de chegada (estabilidade).
+- **Evidências de testes:** `make test_m05` -> `M05: todos os testes passaram.`; regressão `make test_m03` e `make test_m04` aprovada.
+- **Controle de versão:** checkpoint antes de iniciar (commit "Checkpoint inicial antes de implementar M05") e commit de conclusão da M05 com esta documentação.
+- **Próxima ação:** Implementar a pilha como especialização da LSE (M06 — 25/11).
+## Missão M06 — 25/11 (concluída em 29/11)
+- **Integrantes e papéis:** José Henrique da Cruz Costa (Implementação de `pilha.c` e teste de intercalação) e André Luís de Souza Justino (Revisão, documentação e checklist).
+- **Objetivo:** Implementar uma pilha genérica LIFO por composição com a LSE, preparando o histórico de reprodução.
+- **O que implementamos:** `pilha_criar`, `pilha_empilhar`, `pilha_desempilhar`, `pilha_topo` e `pilha_destruir` em `src/pilha.c`, delegando a `lse_criar`, `lse_inserir_inicio`, `lse_remover_inicio`, `lse_primeiro` e `lse_destruir`; teste próprio `intercalacao` em `missoes/M06/test_m06.c`.
+- **Decisão técnica e justificativa:** Topo = início da lista, para que empilhar, desempilhar e consultar sejam O(1). Em `pilha_criar`, a falha de `lse_criar` libera a pilha já alocada. Desempilhar devolve a carga sem liberá-la; destruir apenas repassa o callback opcional. Usamos um `typedef t_pilha_destruir_carga` em `pilha.h` (mesma assinatura do protótipo do kit) e um contador `altura` privado para o teste de vazio.
+- **Problema encontrado e solução:** A primeira versão tinha a função `pilha_vazia` definida duas vezes, gerando erro de compilação; removemos a duplicata (commit "M06: corrige definição duplicada de pilha_vazia").
+- **Reflexões da missão:**
+  - *Por que O(1)?* Inserir/remover no início só mexe em `inicio` e um `prox`. Remover no fim de uma LSE é O(n), pois é preciso achar o penúltimo nó.
+  - *Por que o topo não pode remover?* Consultar e alterar são operações diferentes: o chamador precisa poder olhar a música mais recente sem perdê-la do histórico, e chamadas repetidas devem dar o mesmo resultado.
+  - *Por que não liberar as músicas ao destruir o histórico?* Elas pertencem à biblioteca; liberá-las deixaria ponteiros pendentes e causaria *double free* quando a biblioteca fosse destruída.
+  - *Composição × duplicação:* a pilha usa a LSE pela interface pública, reaproveitando código testado; duplicar copiaria o encadeamento e espalharia a manutenção.
+- **Evidências de testes:** `make test_m06` -> `M06: todos os testes passaram.`; regressão `make test_missoes` -> M02 a M06 aprovadas; `test_pilha: OK`; AddressSanitizer sem erros nem vazamentos no `test_m06`.
+- **Controle de versão:** checkpoint "Checkpoint inicial da instalacao M06" antes de implementar e commit de conclusão da M06 com esta documentação.
+- **Próxima ação:** Integrar a pilha ao histórico do MiniPlayer (próxima missão).
+## Missão M07 — 27/11 (concluída em 01/12)
+- **Integrantes e papéis:** José Henrique da Cruz Costa (Implementação de `player.c`, checkpoint e testes) e André Luís de Souza Justino (Revisão, teste próprio e documentação).
+- **Objetivo:** Implementar a navegação anterior/avançar do MiniPlayer com duas instâncias independentes do TAD Pilha da M06.
+- **O que implementamos:** `include/player.h` (struct opaca e 6 operações) e `src/player.c`, com `struct player { t_musica *atual; t_pilha *historico; t_pilha *avanco; }` privada; teste próprio `teste_proprio_ciclo_e_heap` em `missoes/M07/test_m07.c`.
+- **Decisão técnica e justificativa:** O player usa apenas `pilha_criar`, `pilha_empilhar`, `pilha_desempilhar`, `pilha_topo` e `pilha_destruir`, sem tocar na LSE. Em `anterior`/`avançar`, a ordem é: consultar o topo da origem → empilhar a atual no destino → só então desempilhar a origem e trocar `atual`. Em `reproduzir`, a atual é empilhada no histórico antes de trocar `atual` e de esvaziar o avanço. Assim, se `pilha_empilhar` falhar, retornamos `0` sem nenhuma alteração. As pilhas são destruídas com callback `NULL`, pois as músicas são emprestadas.
+- **Problema encontrado e solução:** Como `pilha.h` não expõe `pilha_vazia`, o teste de vazio usa `pilha_topo(...) == NULL`. Isso só é correto porque garantimos o invariante de nunca empilhar `NULL` (a primeira reprodução não empilha a atual nula e `reproduzir` rejeita música `NULL`).
+- **Reflexões da missão:**
+  - *Por que anterior e avançar custam O(1)?* Cada um faz uma consulta, um empilhamento e um desempilhamento, todos O(1) por operarem no início da LSE.
+  - *Por que selecionar outra música pode custar O(k)?* A ramificação descarta o avanço, desempilhando seus k elementos um a um.
+  - *Como impedir referências pendentes se a biblioteca excluir uma música?* A biblioteca precisa avisar o player antes de liberar: retirar a música de `atual`, do histórico e do avanço (ou recusar a exclusão enquanto houver referências / usar contagem de referências). Isso fica para missões posteriores; por ora, o chamador não exclui músicas referenciadas.
+  - *A mesma música pode aparecer em posições diferentes do histórico?* Sim. Só se evita empilhar a mesma referência consecutivamente (reproduzir a atual é sem efeito); A → B → A deixa A no histórico e como atual. O teste `teste_proprio_ciclo_e_heap` cobre isso (m1 → m2 → m1, com as músicas alocadas no heap).
+- **Evidências de testes:** `make test_m07` -> `M07: todos os testes passaram.`; regressão `make test_missoes` -> M02 a M07 aprovadas; AddressSanitizer/UBSan sem erros nem vazamentos no `test_m07`.
+- **Controle de versão:** checkpoint "Checkpoint M07: estrutura inicial e implementacao do TAD Player" antes da documentação e commit de conclusão da M07.
+- **Próxima ação:** Implementar a fila de reprodução (M08).
+## Missão M08 — 30/11 (concluída em 02/12)
+- **Integrantes e papéis:** José Henrique da Cruz Costa (Implementação da fila e da otimização da LSE) e André Luís de Souza Justino (Revisão dos invariantes, testes e documentação).
+- **Objetivo:** Implementar uma fila FIFO genérica por composição com a LSE e otimizar a inserção no fim para O(1) sem mudar a API.
+- **O que implementamos:** `src/fila.c` (`struct fila { t_lse *lista; }` privada, delegando a `lse_criar`, `lse_inserir_fim`, `lse_remover_inicio`, `lse_primeiro` e `lse_destruir`) e o campo privado `t_elem *fim` em `struct lse`, com revisão de todas as operações que alteram a lista.
+- **Decisão técnica e justificativa:** Frente = `inicio` e final = `fim`, pois remover no fim seria O(n) mesmo com o ponteiro extra. Fizemos a Etapa A com a LSE original e rodamos os testes antes de otimizar, para separar erros da fila de erros do ponteiro `fim`. Na Etapa B, cada operação foi revisada contra os invariantes (vazia: `inicio == fim == NULL`; um nó: `inicio == fim`; `fim->prox == NULL`).
+- **Problema encontrado e solução:** Os casos de risco foram remover o último nó por chave (`fim` passa a ser `ant`), remover o único nó (`fim = NULL` em `lse_remover_inicio`) e inserir ordenado no final em empate (`cam == NULL` → `fim = novo`). Todos foram cobertos pelo teste `lista_mista`. Também corrigimos um `#include <stddef.h>` duplicado em `fila.c`.
+- **Reflexões da missão:**
+  - *Antes × depois:* enfileirar era O(n) (percurso até o último nó) e passou a O(1); as demais operações mantiveram o custo.
+  - *Por que testes não provam complexidade?* Eles só verificam a ordem e os ponteiros; a ausência de laço em `lse_inserir_fim` foi verificada lendo o código.
+  - *Custo de manutenção:* o ponteiro `fim` acrescenta um invariante que toda mutação precisa respeitar; por isso a revisão foi feita operação por operação.
+- **Evidências de testes:** `make test_m08` -> `M08: testes aprovados` antes e depois da otimização; regressão `make test_missoes` -> M03 a M08 aprovadas; AddressSanitizer/UBSan sem erros nem vazamentos no `test_m08`.
+- **Controle de versão:** checkpoint "Checkpoint inicial da instalacao M08"; commits "M08 Etapa A" e "M08 Etapa B"; commit de conclusão com esta documentação.
+- **Próxima ação:** Integrar a fila ao controlador do player (M09 — 02/12).
+
+## Missão M09 — 02/12 (concluída em 06/12)
+- **Integrantes e papéis:** José Henrique da Cruz Costa (integração da fila em `player.c` e demonstração com a biblioteca) e André Luís de Souza Justino (verificação da missão, checklist e documentação).
+- **Objetivo:** Integrar a fila FIFO da M08 ao controlador `player` da M07, mantendo a biblioteca como dona das músicas.
+- **O que implementamos:** campo privado `t_fila *fila` em `struct player`; `player_enfileirar`, `player_proxima` e `player_proximo` em `include/player.h`/`src/player.c`; criação com rollback incluindo a fila; destruição da fila com callback `NULL`; `src/demo_m09.c`, que monta uma biblioteca (LSE) e reproduz a simulação do enunciado.
+- **Decisão técnica e justificativa:** `player_proximo` reaproveita `player_reproduzir` em vez de duplicar a lógica, herdando o tratamento de "mesma música" e a invalidação do avanço. A ordem consultar → reproduzir → retirar garante atomicidade: a única alocação possível acontece antes de qualquer mudança e a retirada da fila não aloca.
+- **Problema encontrado e solução:** Era preciso deixar claro que "avançar" e "próximo" são coisas diferentes. O teste `integracao` confirma isso: após `anterior`, `avancar` volta para `b` pelo avanço e a frente da fila continua sendo `c`. Outro ponto foi o caso de duplicata consecutiva (a, a): a segunda reprodução consome a fila sem empilhar `a` no histórico, por isso `anterior` retorna `0` no teste `limites`.
+- **Reflexões da missão:**
+  - *Por que reproduzir antes de retirar?* Se retirássemos primeiro e a reprodução falhasse, a música sairia da fila sem tocar e o estado mudaria.
+  - *Por que a seleção direta não consome a fila?* A fila é a programação do usuário; escolher uma música manualmente não deve apagar essa programação.
+  - *Quem libera as músicas?* Só a biblioteca (`lse_destruir(biblioteca, musica_destruir)`), depois de `player_destruir`. A demonstração mostra a biblioteca com 3 músicas após destruir o player.
+- **Verificação (André):** conferidos os itens do `missoes/M09/CHECKLIST.md`, a tabela de simulação (reproduzida pela demo), `make test_m09`, `make test_missoes`, AddressSanitizer/UBSan e Valgrind.
+- **Evidências de testes:** `make test_m09` -> `M09: testes aprovados.`; regressão `make test_missoes` -> M02 a M09 aprovadas; ASan/UBSan e Valgrind sem erros nem vazamentos.
+- **Controle de versão:** checkpoint antes da instalação da M09; commit "M09: integra fila ao player e adiciona demonstracao com biblioteca" (0814cfb); commit de documentação e checklist.
+- **Próxima ação:** Persistência da biblioteca em arquivos (M10).
+
+==================== docs/relatorio-testes.md ====================
+# Relatório de testes
+| ID | Missão | Função/contrato | Entrada/cenário | Resultado esperado | Resultado obtido | Status |
+|---|---|---|---|---|---|---|
+| T01 | M01 | musica_criar / musica_destruir | id 1, "Teste", "Artista", 180 | ponteiro não nulo e campos corretos | campos conferidos; `test_musica: OK` | passou |
+| T02 | M02 | lse_criar / tamanho / primeiro / destruir | lista recém-criada | tamanho 0, primeiro `NULL`, destruição sem erro | tamanho 0, primeiro `NULL` | passou |
+| T03 | M03 | lse_percorrer | lista vazia | nenhuma visita | 0 visitas | passou |
+| T04 | M03 | lse_inserir_inicio / primeiro / percorrer | inserção de 10, 20, 30 na cabeça | ordem LIFO (30, 20, 10), tamanho 3 | ordem 30, 20, 10 confirmada | passou |
+| T05 | M03 | lse_inserir_inicio | carga de outro tipo (struct com id e nome) | tamanho 2, primeiro correto | conforme esperado | passou |
+| T06 | M03 | lse_destruir | 2 inteiros no heap, com callback | callback chamado 2 vezes | `liberacoes == 2` | passou |
+| T07 | M03 | lse_inserir_inicio | `lista == NULL` | retorno `0`, sem acesso inválido | retorno `0` | passou |
+| T08 | M04 | lse_inserir_fim / buscar | inserção de 10, 20, 30; busca do primeiro, meio, último e de 99 | ordem de inserção preservada; ponteiros corretos; `NULL` para 99; lista inalterada | conforme esperado | passou |
+| T09 | M04 | lse_remover | lista 10, 20, 30, 40; remoção do meio (20), cauda (40) e cabeça (10) | religamento correto e tamanho decrementado | sobra apenas 30, tamanho 1 | passou |
+| T10 | M04 | lse_remover | chave ausente (99) em lista 5, 5, 8 | retorna `NULL`, lista inalterada | conforme esperado | passou |
+| T11 | M04 | lse_remover_inicio | lista vazia; depois 5, 5, 8 removidos um a um | `NULL` na vazia; cargas na ordem `&a`, `&b`, `&c`; `NULL` ao esvaziar | conforme esperado | passou |
+| T12 | M04 | lse_buscar / remover | registro `musica_t` com comparador por `id` | localiza e remove `id = 22` | `&b` retornado; resta 1 elemento | passou |
+| T13 | M04 | todas as funções da M04 | `lista == NULL` e `comparar == NULL` | retorno `0` ou `NULL`, sem falha | retornos defensivos confirmados | passou |
+| T14 | M05 | lse_inserir_ordenado | inserir 30, 10, 20, 40 em lista vazia | ordem 10, 20, 30, 40 após cada etapa (vazia, início, meio, fim) | conforme esperado | passou |
+| T15 | M05 | lse_inserir_ordenado (estabilidade) | `musica_t` com ids 10, 10, 5, 10 | ordem 5, 10 (primeira), 10 (segunda), 10 (terceira) | conforme esperado | passou |
+| T16 | M05 | lse_inserir_ordenado | `lista == NULL` e `comparar == NULL` | retorno `0` e lista inalterada | retorno `0`; tamanho preservado | passou |
+| T17 | M05 | lse_remover + lse_inserir_ordenado | remover 20 de 10, 20, 30 e reinserir | 20 volta para o meio; tamanho 3 | conforme esperado | passou |
+| T18 | M06 | pilha_criar / topo / desempilhar / empilhar | pilha vazia; empilhar a, b; topo 2x; desempilhar; empilhar c; esvaziar; reutilizar | `NULL` na vazia; topo `&b` duas vezes; saída b, c, a; `NULL` ao esvaziar; reuso com topo `&a` | conforme esperado | passou |
+| T19 | M06 | instâncias independentes | duas pilhas com structs diferentes | operar em `p` não altera `q` | `&a` sai de `p`; topo de `q` continua `&b` | passou |
+| T20 | M06 | pilha_destruir (propriedade) | 3 inteiros no heap; desempilhar um e liberá-lo; destruir com callback; destruir pilha vazia com callback | callback 2 vezes (não para a carga desempilhada); 0 vezes na vazia | `liberadas == 2` nos dois casos | passou |
+| T21 | M06 | todas as operações da pilha | `pilha == NULL` | `0`/`NULL`; destruir sem efeito | retornos defensivos confirmados | passou |
+| T22 | M06 | intercalação (teste próprio) | empilhar a, b, c; topo 2x; desempilhar; topo; empilhar d; esvaziar | topo `&c`, `&c`; sai `&c`; topo `&b`; topo `&d`; saída d, b, a; `NULL` no fim | conforme esperado | passou |
+| T23 | M07 | navegação e ramificação | reproduzir A, B, C; anterior/avançar até os limites; repetir B; reproduzir D | segue a tabela do enunciado; limites retornam 0; repetir B preserva o avanço; D esvazia o avanço; músicas intactas | conforme esperado | passou |
+| T24 | M07 | instâncias independentes | dois players `p` e `q`; destruir `p` | `q` mantém `&b` e histórico vazio | conforme esperado | passou |
+| T25 | M07 | entradas inválidas | player `NULL`, música `NULL`, destruir `NULL` | `0`/`NULL`; estado preservado | conforme esperado | passou |
+| T26 | M07 | ramificação longa (teste próprio) | 5 músicas; voltar 4 vezes; reproduzir X; reproduzir de novo a 1ª | avanço de 4 descartado; mesma música em duas posições do histórico; músicas intactas | conforme esperado | passou |
+| T27 | M08 | fila FIFO (antes da otimização) | `make test_m08` com `lse_inserir_fim` O(n) (commit 4d2d693) | `M08: testes aprovados` | conforme esperado | passou |
+| T28 | M08 | fila FIFO e duas filas independentes | enfileirar a, b em `f` e c em `g`; frente 2x; intercalar desenfileirar/enfileirar até esvaziar e reutilizar | saída a, b, c, a; frente não remove; `NULL` na vazia; `g` independente | conforme esperado | passou |
+| T29 | M08 | entradas inválidas da fila | fila `NULL` em todas as operações; destruir `NULL` | `0`/`NULL`; sem efeito | conforme esperado | passou |
+| T30 | M08 | fila_destruir (propriedade) | 2 cargas no heap; desenfileirar e liberar uma; destruir com callback | callback só para a carga remanescente | `liberadas == 1` | passou |
+| T31 | M08 | LSE mista com ponteiro `fim` | remover a cauda por chave e inserir no fim; ordenada no final com empate (4, 4); esvaziar e reinserir | ordem a, c, d, e, b; tamanhos corretos; lista reutilizável após esvaziar | conforme esperado | passou |
+| T32 | M08 | regressão após otimização | `make test_missoes` | M03–M08 aprovadas | todas aprovadas | passou |
+| T33 | M09 | integração FIFO × navegação | reproduzir a; enfileirar b, c; próximo; anterior; avançar; anterior; próximo; avançar | fila consumida só por `proximo`; anterior/avançar não alteram a frente (`c`); avançar final e próximo com fila vazia retornam 0 | conforme esperado | passou |
+| T34 | M09 | fila vazia e player recém-criado | `player_proxima` e `player_proximo` antes de enfileirar | `NULL` e `0`, sem alteração | conforme esperado | passou |
+| T35 | M09 | duplicatas e mesma música | enfileirar a duas vezes; próximo duas vezes | 2ª reprodução de a consome a fila sem empilhar; `anterior` retorna 0 (primeira reprodução não empilha `NULL`) | conforme esperado | passou |
+| T36 | M09 | seleção direta não consome a fila | enfileirar b; `player_reproduzir(b)`; anterior; enfileirar a; próximo | b continua na frente após reproduzir; próximo toca b e deixa a | conforme esperado | passou |
+| T37 | M09 | entradas inválidas e independência | player `NULL`, música `NULL`; dois players; destruir `p` | `0`/`NULL`; `q` mantém `b` na fila e atual `NULL`; músicas intactas | conforme esperado | passou |
+| T38 | M09 | demonstração com biblioteca | `demo_m09.c` (biblioteca LSE dona das músicas) | reproduz a tabela do enunciado; avançar final falha; biblioteca segue com 3 músicas | conforme esperado; Valgrind sem vazamentos | passou |
+| T39 | M09 | regressão | `make test_missoes` | M02–M09 aprovadas | todas aprovadas | passou |
+ 
+## Casos-limite
+- **Estrutura vazia:** `lse_tamanho` retorna `0`; `lse_primeiro`, `lse_remover_inicio`, `lse_buscar` e `lse_remover` retornam `NULL`; `lse_percorrer` não chama o callback.
+- **Estrutura com um elemento:** remover pela cabeça ou por chave deixa `inicio == NULL` e `tamanho == 0`.
+- **Chave inexistente:** `lse_buscar` e `lse_remover` percorrem até `NULL` e retornam `NULL`, sem alterar a lista nem o `tamanho`.
+- **Chave duplicada:** `lse_remover` para no primeiro nó correspondente, então remove apenas a primeira ocorrência.
+- **Falha de alocação (discutir estratégia de simulação):** `lse_criar`, `lse_inserir_inicio` e `lse_inserir_fim` verificam o retorno de `malloc` e retornam `NULL`/`0` sem alterar a lista. Uma forma de simular a falha seria um *wrapper* de `malloc` que falha após N chamadas, ou limitar a memória do processo com `ulimit -v`.
+- **Pilha (M06):** em pilha vazia, `pilha_topo` e `pilha_desempilhar` retornam `NULL`; destruir pilha vazia com callback não chama o callback. Cargas `NULL` não são usadas, pois seriam indistinguíveis de pilha vazia.
+- **Player (M07):** anterior/avançar com pilha de origem vazia retornam `0` sem alteração; reproduzir a mesma referência é sucesso sem efeito; reproduzir após voltar descarta todo o avanço.
+- **Fila (M08):** em fila vazia, `fila_frente` e `fila_desenfileirar` retornam `NULL`; remover o único elemento deixa `inicio == fim == NULL`; remover a cauda por chave atualiza `fim` para o penúltimo; inserção ordenada no final (inclusive em empate) atualiza `fim`. Cargas `NULL` não são usadas.
+- **Falha de alocação no player (análise, não simulada pelo kit):** se `pilha_criar` falhar em `player_criar`, o que já foi alocado é liberado e retorna `NULL`. Se `pilha_empilhar` falhar em `reproduzir`, `anterior` ou `avancar`, a função retorna `0` antes de qualquer desempilhamento ou troca de `atual`, então histórico, atual e avanço ficam intactos. Simulação possível: *wrapper* de `malloc` que falha na N-ésima chamada.
+- **Player com fila (M09):** fila vazia faz `player_proxima` retornar `NULL` e `player_proximo` retornar `0` sem alteração; duplicatas são aceitas; `player_proximo` com a música atual consome a entrada sem alterar histórico nem avanço; `player_reproduzir`, `anterior` e `avancar` não consomem a fila.
+- **Falha de alocação no player com fila (análise, não simulada pelo kit):** em `player_criar`, se `fila_criar` falhar, avanço, histórico e descritor são liberados e retorna `NULL`. Em `player_enfileirar`, `lse_inserir_fim` retorna `0` antes de alterar a fila. Em `player_proximo`, a ordem consultar → reproduzir → retirar garante que, se o empilhamento no histórico falhar dentro de `player_reproduzir`, a função retorna `0` antes de trocar `atual`, limpar o avanço ou retirar da fila; e a retirada final não aloca, logo não falha depois que a reprodução já ocorreu.
+
+## Memória
+- **Compilação e execução:** `make test_missoes` (gcc com `-std=c11 -Wall -Wextra -Wpedantic -g -Iinclude`).
+- **Verificação de memória:** os testes foram compilados com AddressSanitizer, por exemplo:
+  `gcc -std=c11 -g -fsanitize=address,undefined -Iinclude missoes/M04/test_m04.c src/lse.c -o build/asan_m04 && ./build/asan_m04`
+  Resultado: nenhum acesso inválido e nenhum vazamento em M02, M03, M04 e `test_musica`.
+- **Problemas corrigidos:**
+  1. O `test_m03.c` vinha com as funções de teste contendo apenas `assert(1==0)` (falha proposital até a implementação dos testes); escrevemos os casos de teste T03 a T07.
+  2. Funções da M04 abortavam com `assert(lista != NULL)` quando recebiam lista nula; trocamos por retorno defensivo (`0`/`NULL`), conforme o contrato da missão.
+  3. `lse_buscar` e `lse_remover` não verificavam `comparar == NULL`, o que causaria falha de segmentação; incluímos a verificação.
+  4. M05: `lse_inserir_ordenado` precisou de correção no religamento dos ponteiros; após o ajuste, T14 a T17 passaram e a regressão M03/M04 continuou aprovada.
+  5. M06: definição duplicada de `pilha_vazia` em `pilha.c` impedia a compilação; removida. Após o ajuste, T18 a T22 passaram e a regressão M02–M05 continuou aprovada; AddressSanitizer limpo em `test_m06` (`gcc -std=c11 -g -fsanitize=address,undefined -Iinclude missoes/M06/test_m06.c src/pilha.c src/lse.c`).
+  6. M07: sem falhas na implementação; T23 a T26 passaram, regressão M02–M06 aprovada e AddressSanitizer/UBSan limpo em `test_m07` (`gcc -std=c11 -g -fsanitize=address,undefined -Iinclude missoes/M07/test_m07.c src/player.c src/pilha.c src/lse.c`). Nenhuma música é liberada pelo player.
+  7. M08: nenhuma falha na fila nem na otimização. Testes executados antes (Etapa A, LSE sem `fim`) e depois (Etapa B); T27 a T32 passaram, regressão M03–M08 aprovada e AddressSanitizer/UBSan limpo em `test_m08` (`gcc -std=c11 -g -fsanitize=address,undefined -Iinclude missoes/M08/test_m08.c src/fila.c src/lse.c`).
+  8. M09: nenhuma falha na integração. T33 a T39 passaram, regressão M02–M09 aprovada; AddressSanitizer/UBSan limpo em `test_m09` (`gcc -std=c11 -g -fsanitize=address,undefined -Iinclude missoes/M09/test_m09.c src/player.c src/pilha.c src/fila.c src/lse.c`) e Valgrind sem vazamentos na demonstração (`valgrind --leak-check=full ./build/demo_m09`). Nenhuma música é liberada pelo player.
+
