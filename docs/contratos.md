@@ -248,3 +248,48 @@ A API e os contratos anteriores não mudaram; apenas a representação privada g
 
 Em todas as falhas (argumento inválido ou `malloc` falhando), o retorno acontece antes de qualquer ponteiro ser alterado.
 
+
+---
+
+## Contratos — Missão M09 (`include/player.h`, fila de reprodução)
+As operações da M07 foram preservadas sem mudança de assinatura. A representação privada ganhou `t_fila *fila`. Invariante: atual, histórico, avanço e fila nunca guardam `NULL` (exceto `atual` antes da primeira reprodução).
+
+### `t_player *player_criar(void)` (revisado)
+- **Pré-condições:** Nenhuma.
+- **Pós-condições:** Player sem música atual, com histórico, avanço e fila vazios.
+- **Valor de retorno:** Ponteiro válido; `NULL` em falha. Em falha parcial, os recursos já alocados são liberados em ordem inversa (fila → avanço → histórico → descritor).
+- **Memória:** Aloca descritor, duas pilhas e uma fila; todos liberados por `player_destruir`.
+- **Complexidade:** O(1).
+- **Testes:** `integracao`, `limites`.
+
+### `int player_enfileirar(t_player *p, t_musica *m)`
+- **Pré-condições:** `m` é uma referência válida obtida na biblioteca (defensiva para `NULL`).
+- **Pós-condições:** Em sucesso, `m` vai para o final da fila. Música atual, histórico e avanço não mudam. Duplicatas são permitidas.
+- **Valor de retorno:** `1` em sucesso; `0` se `p == NULL`, `m == NULL` ou falha de alocação (fila inalterada).
+- **Memória:** Aloca um nó da fila; a música não é copiada.
+- **Complexidade:** O(1).
+- **Testes:** `integracao`, `limites`.
+
+### `t_musica *player_proxima(const t_player *p)`
+- **Pré-condições:** Nenhuma (defensiva).
+- **Pós-condições:** Nada muda; chamadas repetidas devolvem a mesma referência.
+- **Valor de retorno:** Frente da fila; `NULL` se a fila estiver vazia ou `p == NULL`.
+- **Memória:** Não aloca nem libera.
+- **Complexidade:** O(1).
+- **Testes:** `integracao`, `limites`.
+
+### `int player_proximo(t_player *p)`
+- **Pré-condições:** Nenhuma (defensiva). As referências na fila devem continuar válidas.
+- **Pós-condições:** Reproduz a frente da fila com o contrato de `player_reproduzir` e retira exatamente uma entrada.
+  - Se a frente já é a atual: só consome a entrada; histórico e avanço não mudam.
+  - Se é diferente: a atual (se houver) vai para o histórico e o avanço é esvaziado. A primeira reprodução não empilha `NULL`.
+- **Valor de retorno:** `1` em sucesso; `0` se `p == NULL`, a fila estiver vazia ou a reprodução falhar. Em todos esses casos, nada é alterado.
+- **Memória:** Pode alocar um nó no histórico; libera apenas o nó retirado da fila, nunca a música.
+- **Ordem:** consultar → reproduzir → retirar. Retirar não aloca, então não pode falhar depois da reprodução.
+- **Complexidade:** O(k + 1), k = tamanho do avanço quando a música muda.
+- **Testes:** `integracao`, `limites`.
+
+### Operações da M07 na presença da fila
+- `player_reproduzir`: seleção direta **não** consome a fila (ex.: `limites`, `b` continua na frente após `player_reproduzir(p, &b)`).
+- `player_anterior` / `player_avancar`: navegam só pelas pilhas; a fila fica intacta.
+- `player_destruir`: libera histórico, avanço, fila e descritor com callback `NULL`; nenhuma música é liberada. Complexidade O(h + a + q).

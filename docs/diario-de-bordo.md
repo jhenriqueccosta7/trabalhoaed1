@@ -88,3 +88,17 @@
 - **Controle de versão:** checkpoint "Checkpoint inicial da instalacao M08"; commits "M08 Etapa A" e "M08 Etapa B"; commit de conclusão com esta documentação.
 - **Próxima ação:** Integrar a fila ao controlador do player (M09 — 02/12).
 
+## Missão M09 — 02/12 (concluída em 06/12)
+- **Integrantes e papéis:** José Henrique da Cruz Costa (integração da fila em `player.c` e demonstração com a biblioteca) e André Luís de Souza Justino (verificação da missão, checklist e documentação).
+- **Objetivo:** Integrar a fila FIFO da M08 ao controlador `player` da M07, mantendo a biblioteca como dona das músicas.
+- **O que implementamos:** campo privado `t_fila *fila` em `struct player`; `player_enfileirar`, `player_proxima` e `player_proximo` em `include/player.h`/`src/player.c`; criação com rollback incluindo a fila; destruição da fila com callback `NULL`; `src/demo_m09.c`, que monta uma biblioteca (LSE) e reproduz a simulação do enunciado.
+- **Decisão técnica e justificativa:** `player_proximo` reaproveita `player_reproduzir` em vez de duplicar a lógica, herdando o tratamento de "mesma música" e a invalidação do avanço. A ordem consultar → reproduzir → retirar garante atomicidade: a única alocação possível acontece antes de qualquer mudança e a retirada da fila não aloca.
+- **Problema encontrado e solução:** Era preciso deixar claro que "avançar" e "próximo" são coisas diferentes. O teste `integracao` confirma isso: após `anterior`, `avancar` volta para `b` pelo avanço e a frente da fila continua sendo `c`. Outro ponto foi o caso de duplicata consecutiva (a, a): a segunda reprodução consome a fila sem empilhar `a` no histórico, por isso `anterior` retorna `0` no teste `limites`.
+- **Reflexões da missão:**
+  - *Por que reproduzir antes de retirar?* Se retirássemos primeiro e a reprodução falhasse, a música sairia da fila sem tocar e o estado mudaria.
+  - *Por que a seleção direta não consome a fila?* A fila é a programação do usuário; escolher uma música manualmente não deve apagar essa programação.
+  - *Quem libera as músicas?* Só a biblioteca (`lse_destruir(biblioteca, musica_destruir)`), depois de `player_destruir`. A demonstração mostra a biblioteca com 3 músicas após destruir o player.
+- **Verificação (André):** conferidos os itens do `missoes/M09/CHECKLIST.md`, a tabela de simulação (reproduzida pela demo), `make test_m09`, `make test_missoes`, AddressSanitizer/UBSan e Valgrind.
+- **Evidências de testes:** `make test_m09` -> `M09: testes aprovados.`; regressão `make test_missoes` -> M02 a M09 aprovadas; ASan/UBSan e Valgrind sem erros nem vazamentos.
+- **Controle de versão:** checkpoint antes da instalação da M09; commit "M09: integra fila ao player e adiciona demonstracao com biblioteca" (0814cfb); commit de documentação e checklist.
+- **Próxima ação:** Persistência da biblioteca em arquivos (M10).

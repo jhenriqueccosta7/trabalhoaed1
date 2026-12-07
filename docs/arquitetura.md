@@ -115,3 +115,31 @@ MiniPlayer → (LSE, Pilha, Fila) → LSE → t_elem interno.
   Custos sem callbacks; o ponteiro extra ocupa O(1) de espaço por lista.
 - **Propriedade das cargas:** como na pilha, a fila não copia cargas. A futura fila de próximas músicas (M09) guardará referências da biblioteca e será destruída com `fila_destruir(f, NULL)`.
 
+
+## Missão M09 — Fila de reprodução integrada ao player
+- **Composição:** `struct player { t_musica *atual; t_pilha *historico; t_pilha *avanco; t_fila *fila; }`, privada em `src/player.c`. O player *tem* duas pilhas e uma fila e usa apenas `pilha.h` e `fila.h`; a LSE fica escondida dentro desses TADs.
+- **Propriedade:** a biblioteca (LSE de `t_musica *`) é a dona das músicas. A aplicação busca a referência na biblioteca e a entrega ao player; histórico, avanço e fila guardam apenas referências emprestadas e são destruídos com callback `NULL`.
+- **Diagrama:** aplicação → biblioteca (`t_lse`, dona das `t_musica`) e `t_player` → (histórico: `t_pilha`, avanço: `t_pilha`, fila: `t_fila`) → `t_lse`; `atual` e as cargas são referências emprestadas da biblioteca.
+- **Dois mecanismos independentes:** `anterior`/`avancar` navegam pelas pilhas (o que já foi tocado); `proximo` consome a fila (o que o usuário programou). Nenhum dos dois altera a estrutura do outro, exceto que `proximo` reproduz uma música e, por isso, segue o contrato de `player_reproduzir` (empilha a atual no histórico e invalida o avanço).
+- **Ordem em `player_proximo`:** consultar (`fila_frente`) → reproduzir (`player_reproduzir`) → só então retirar (`fila_desenfileirar`). A única operação que aloca memória é o empilhamento dentro de `reproduzir`; como ele acontece antes de qualquer alteração, uma falha retorna `0` com fila, histórico, atual e avanço intactos. Retirar da fila não aloca e não falha.
+- **Criação com rollback:** `player_criar` aloca descritor → histórico → avanço → fila; se uma etapa falhar, libera em ordem inversa o que já foi criado e retorna `NULL`.
+- **Simulação do enunciado (histórico/avanço base → topo; fila frente → fim):**
+  | Ação | Histórico | Atual | Avanço | Fila |
+  |---|---|---|---|---|
+  | Reproduzir A | — | A | — | — |
+  | Enfileirar B, C | — | A | — | B, C |
+  | Próximo | A | B | — | C |
+  | Anterior | — | A | B | C |
+  | Próximo | A | C | — | — |
+  | Avançar | A | C | — | — (falha, sem alteração) |
+  Reproduzida por `demo_m09.c` com músicas obtidas da biblioteca.
+- **Complexidade:**
+  | Operação | Custo |
+  |---|---|
+  | `player_enfileirar` / `player_proxima` | O(1) (ponteiro `fim` da M08) |
+  | `player_proximo` | O(k + 1), k = itens do avanço descartados quando a música muda |
+  | `player_anterior` / `player_avancar` | O(1) |
+  | `player_criar` | O(1) |
+  | `player_destruir` | O(h + a + q), histórico, avanço e fila |
+  Custos assumem `malloc`/`free` de custo constante.
+- **Limitação conhecida:** a exclusão de músicas da biblioteca não é tratada nesta missão; o chamador não deve excluir músicas referenciadas pelo player (atual, pilhas ou fila).

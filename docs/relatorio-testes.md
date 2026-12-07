@@ -33,6 +33,13 @@
 | T30 | M08 | fila_destruir (propriedade) | 2 cargas no heap; desenfileirar e liberar uma; destruir com callback | callback só para a carga remanescente | `liberadas == 1` | passou |
 | T31 | M08 | LSE mista com ponteiro `fim` | remover a cauda por chave e inserir no fim; ordenada no final com empate (4, 4); esvaziar e reinserir | ordem a, c, d, e, b; tamanhos corretos; lista reutilizável após esvaziar | conforme esperado | passou |
 | T32 | M08 | regressão após otimização | `make test_missoes` | M03–M08 aprovadas | todas aprovadas | passou |
+| T33 | M09 | integração FIFO × navegação | reproduzir a; enfileirar b, c; próximo; anterior; avançar; anterior; próximo; avançar | fila consumida só por `proximo`; anterior/avançar não alteram a frente (`c`); avançar final e próximo com fila vazia retornam 0 | conforme esperado | passou |
+| T34 | M09 | fila vazia e player recém-criado | `player_proxima` e `player_proximo` antes de enfileirar | `NULL` e `0`, sem alteração | conforme esperado | passou |
+| T35 | M09 | duplicatas e mesma música | enfileirar a duas vezes; próximo duas vezes | 2ª reprodução de a consome a fila sem empilhar; `anterior` retorna 0 (primeira reprodução não empilha `NULL`) | conforme esperado | passou |
+| T36 | M09 | seleção direta não consome a fila | enfileirar b; `player_reproduzir(b)`; anterior; enfileirar a; próximo | b continua na frente após reproduzir; próximo toca b e deixa a | conforme esperado | passou |
+| T37 | M09 | entradas inválidas e independência | player `NULL`, música `NULL`; dois players; destruir `p` | `0`/`NULL`; `q` mantém `b` na fila e atual `NULL`; músicas intactas | conforme esperado | passou |
+| T38 | M09 | demonstração com biblioteca | `demo_m09.c` (biblioteca LSE dona das músicas) | reproduz a tabela do enunciado; avançar final falha; biblioteca segue com 3 músicas | conforme esperado; Valgrind sem vazamentos | passou |
+| T39 | M09 | regressão | `make test_missoes` | M02–M09 aprovadas | todas aprovadas | passou |
  
 ## Casos-limite
 - **Estrutura vazia:** `lse_tamanho` retorna `0`; `lse_primeiro`, `lse_remover_inicio`, `lse_buscar` e `lse_remover` retornam `NULL`; `lse_percorrer` não chama o callback.
@@ -44,6 +51,8 @@
 - **Player (M07):** anterior/avançar com pilha de origem vazia retornam `0` sem alteração; reproduzir a mesma referência é sucesso sem efeito; reproduzir após voltar descarta todo o avanço.
 - **Fila (M08):** em fila vazia, `fila_frente` e `fila_desenfileirar` retornam `NULL`; remover o único elemento deixa `inicio == fim == NULL`; remover a cauda por chave atualiza `fim` para o penúltimo; inserção ordenada no final (inclusive em empate) atualiza `fim`. Cargas `NULL` não são usadas.
 - **Falha de alocação no player (análise, não simulada pelo kit):** se `pilha_criar` falhar em `player_criar`, o que já foi alocado é liberado e retorna `NULL`. Se `pilha_empilhar` falhar em `reproduzir`, `anterior` ou `avancar`, a função retorna `0` antes de qualquer desempilhamento ou troca de `atual`, então histórico, atual e avanço ficam intactos. Simulação possível: *wrapper* de `malloc` que falha na N-ésima chamada.
+- **Player com fila (M09):** fila vazia faz `player_proxima` retornar `NULL` e `player_proximo` retornar `0` sem alteração; duplicatas são aceitas; `player_proximo` com a música atual consome a entrada sem alterar histórico nem avanço; `player_reproduzir`, `anterior` e `avancar` não consomem a fila.
+- **Falha de alocação no player com fila (análise, não simulada pelo kit):** em `player_criar`, se `fila_criar` falhar, avanço, histórico e descritor são liberados e retorna `NULL`. Em `player_enfileirar`, `lse_inserir_fim` retorna `0` antes de alterar a fila. Em `player_proximo`, a ordem consultar → reproduzir → retirar garante que, se o empilhamento no histórico falhar dentro de `player_reproduzir`, a função retorna `0` antes de trocar `atual`, limpar o avanço ou retirar da fila; e a retirada final não aloca, logo não falha depois que a reprodução já ocorreu.
 
 ## Memória
 - **Compilação e execução:** `make test_missoes` (gcc com `-std=c11 -Wall -Wextra -Wpedantic -g -Iinclude`).
@@ -58,4 +67,4 @@
   5. M06: definição duplicada de `pilha_vazia` em `pilha.c` impedia a compilação; removida. Após o ajuste, T18 a T22 passaram e a regressão M02–M05 continuou aprovada; AddressSanitizer limpo em `test_m06` (`gcc -std=c11 -g -fsanitize=address,undefined -Iinclude missoes/M06/test_m06.c src/pilha.c src/lse.c`).
   6. M07: sem falhas na implementação; T23 a T26 passaram, regressão M02–M06 aprovada e AddressSanitizer/UBSan limpo em `test_m07` (`gcc -std=c11 -g -fsanitize=address,undefined -Iinclude missoes/M07/test_m07.c src/player.c src/pilha.c src/lse.c`). Nenhuma música é liberada pelo player.
   7. M08: nenhuma falha na fila nem na otimização. Testes executados antes (Etapa A, LSE sem `fim`) e depois (Etapa B); T27 a T32 passaram, regressão M03–M08 aprovada e AddressSanitizer/UBSan limpo em `test_m08` (`gcc -std=c11 -g -fsanitize=address,undefined -Iinclude missoes/M08/test_m08.c src/fila.c src/lse.c`).
-
+  8. M09: nenhuma falha na integração. T33 a T39 passaram, regressão M02–M09 aprovada; AddressSanitizer/UBSan limpo em `test_m09` (`gcc -std=c11 -g -fsanitize=address,undefined -Iinclude missoes/M09/test_m09.c src/player.c src/pilha.c src/fila.c src/lse.c`) e Valgrind sem vazamentos na demonstração (`valgrind --leak-check=full ./build/demo_m09`). Nenhuma música é liberada pelo player.
