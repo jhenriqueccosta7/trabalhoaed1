@@ -8,7 +8,7 @@
 | fila | Política FIFO | lse |
 | player | Música atual, histórico, avanço e fila de reprodução (M07/M09) | pilha, fila, musica |
 | persistencia | Salvar e carregar a biblioteca em arquivo texto (M10) | lse, musica, biblioteca padrão |
-| miniplayer | Simulação e integração | demais TADs |
+| miniplayer | Aplicação com menu: sessão (biblioteca + player), entrada do usuário e troca segura de biblioteca (M11) | lse, musica, player, persistencia |
  
 ## Diagrama de dependências
 MiniPlayer → (LSE, Pilha, Fila) → LSE → t_elem interno.
@@ -164,3 +164,34 @@ Player → (Pilha, Fila) → LSE; Persistência → (LSE, Música) → arquivo t
   | `biblioteca_carregar` | O(n) (inserção no fim O(1) da M08) | O(1) além da lista carregada |
   n = número de músicas, cada uma com tamanho limitado.
 - **Limitações conhecidas:** textos não podem conter `;`, CR, LF ou NUL nem passar de 79 bytes (não há escape); IDs repetidos são aceitos; erro de E/S durante a escrita pode deixar arquivo parcial.
+
+
+## Missão M11 — Integração e testes finais
+- **Sem TADs novos:** a M11 só integra os módulos existentes. `musica.h`, `lse.h`, `pilha.h`, `fila.h`, `player.h` e `persistencia.h` não mudaram. Mudaram apenas `include/miniplayer.h` (nova função `miniplayer_executar`), `src/miniplayer.c` (aplicação), `src/main.c` e o alvo da aplicação no `Makefile`, que agora liga todos os módulos (`main`, `miniplayer`, `player`, `pilha`, `fila`, `lse`, `musica`, `persistencia`).
+- **Sessão:** `src/miniplayer.c` agrupa o estado da aplicação em uma struct privada:
+  `typedef struct { t_lse *biblioteca; t_player *player; } t_sessao;`
+  A biblioteca é dona das músicas; o player só recebe referências emprestadas, obtidas na biblioteca.
+- **Diagrama:**
+  `main` → `miniplayer` (menu) → `t_sessao` → { biblioteca: `t_lse` (dona das `t_musica`), player: `t_player` → (histórico, avanço: `t_pilha`; fila: `t_fila`) → `t_lse` } ; `miniplayer` → `persistencia` → (LSE, música) → `data/biblioteca.txt`.
+- **Ciclo de vida da sessão:**
+  1. Cria biblioteca vazia e player vazio (falha de memória → libera o que existe e encerra com código 1).
+  2. Se `data/biblioteca.txt` existir e for válido, troca a biblioteca vazia pela carregada. Se existir mas for inválido, avisa, começa vazia e desliga o salvamento automático ao sair (para não apagar o arquivo do usuário).
+  3. Laço do menu até a opção 0 ou fim da entrada (EOF).
+  4. Ao sair: salva (se permitido e informando erro), destrói o **player** e depois a **biblioteca** com `musica_destruir`.
+- **Troca de biblioteca (opção 11):** `nova = biblioteca_carregar(caminho)` → `novo = player_criar()` → só se ambos derem certo: `player_destruir(antigo)` → `lse_destruir(antiga, musica_destruir)` → troca dos ponteiros. Se qualquer passo falhar, libera apenas o que é novo (`lse_destruir(nova, musica_destruir)`, que aceita `NULL`) e a sessão antiga fica intacta. O player novo começa sem música atual e com fila, histórico e avanço vazios, pois o antigo referenciava músicas que deixarão de existir.
+- **Escolha de música por posição:** o menu lista a biblioteca numerada e pede a posição. A busca percorre a LSE com `lse_percorrer` e um contexto privado (`static`), sem acessar `t_elem`. A posição é única mesmo quando há IDs duplicados; a opção "Localizar por id" mostra todas as ocorrências e orienta a usar a posição.
+- **Entrada robusta:** toda leitura passa por `fgets` com buffer limitado; linha longa demais é descartada até o `\n`; números são validados (só sinal e dígitos, `strtol` com `ERANGE`, faixa de `int`); textos seguem as regras do formato M10 (1 a 79 bytes, sem `;`). EOF encerra o programa de forma ordenada (salva e libera memória).
+- **Exclusão:** não oferecida. Assim, nenhuma música referenciada pelo player pode ser liberada durante a sessão.
+- **Complexidade das operações do menu:**
+  | Operação | Custo |
+  |---|---|
+  | Cadastrar | O(1) (`lse_inserir_fim` com ponteiro `fim`) |
+  | Listar / localizar por id / escolher por posição | O(n) |
+  | Reproduzir, enfileirar, próximo, anterior, avançar | custos da M09 |
+  | Salvar / carregar | O(n) (M10) |
+  n = número de músicas da biblioteca.
+- **Limitações conhecidas:**
+  - Salvar (opção 10 e saída) sempre grava em `data/biblioteca.txt`; carregar outro arquivo e sair sobrescreve o arquivo padrão com o conteúdo carregado.
+  - `data/biblioteca.txt` é versionado; executar a aplicação altera esse arquivo no repositório.
+  - O contexto de percurso usa variáveis `static`, então as funções do menu não são reentrantes (aplicação de uma única thread).
+  - Valem as limitações do formato M10 (sem `;`, CR, LF, até 79 bytes, sem escape).

@@ -317,3 +317,41 @@ Formato: uma música por linha, `id;titulo;artista;duracao`, na ordem da lista. 
 - **Invariantes preservadas:** a lista devolvida respeita todas as invariantes da LSE, inclusive as do ponteiro `fim`.
 - **Complexidade:** O(n); memória auxiliar O(1) além da lista.
 - **Testes:** `test_m10` (`main`: T40, T42 a T46) e `teste_proprio_bordas` (T47); `demo_m10` (T48).
+
+
+---
+
+## Contratos — Missão M11 (aplicação, `include/miniplayer.h`)
+Nenhuma assinatura das missões M01–M10 mudou. A M11 acrescenta só a função pública da aplicação; as demais funções de `src/miniplayer.c` são `static` (privadas). Invariante da sessão: `biblioteca != NULL` e `player != NULL` durante todo o laço do menu; toda música referenciada pelo player pertence à biblioteca atual.
+
+### `int miniplayer_executar(void)`
+- **Pré-condições:** Nenhuma. Lê comandos de `stdin` (interativo ou roteiro redirecionado).
+- **Pós-condições:** Ao retornar, toda a memória da sessão foi liberada (player antes da biblioteca). Se o salvamento automático estiver ativo, a biblioteca foi gravada em `data/biblioteca.txt` (erro de gravação é informado, não aborta).
+- **Valor de retorno:** `0` em encerramento normal (opção 0 ou EOF); `1` se não for possível criar a sessão inicial.
+- **Memória:** Cria e destrói a biblioteca (dona das músicas) e o player (só referências).
+- **Testes:** cenário manual pelo menu (T57), duas execuções (T53) e arquivo inválido (T54).
+
+### `void miniplayer_exibir_apresentacao(void)`
+- **Pós-condições:** Imprime a apresentação do programa. Não aloca memória.
+
+### Comportamento das operações do menu (contrato da aplicação)
+- **Cadastrar (1):** id e duração inteiros (`duracao >= 0`); título e artista com 1 a 79 bytes, sem `;`. Entrada inválida cancela o cadastro sem alterar a biblioteca. Em sucesso, a música vai para o **fim** da biblioteca (ordem preservada no arquivo). Falha de memória: a música não inserida é destruída.
+- **Listar (2):** mostra posição, id, título, artista e duração na ordem da lista; biblioteca vazia é informada.
+- **Localizar por id (3):** mostra **todas** as músicas com o id, com a posição. Nenhuma → mensagem; mais de uma → orienta a escolher pela posição. Não altera nada.
+- **Reproduzir (4) / Enfileirar (5):** a música é escolhida pela posição (1 a n). Biblioteca vazia ou posição inválida → mensagem, sem alterar o player. Seguem os contratos de `player_reproduzir` e `player_enfileirar`.
+- **Estado (6):** mostra `player_atual` e `player_proxima`, ou "(nenhuma)".
+- **Próximo (7) / Anterior (8) / Avançar (9):** chamam `player_proximo`, `player_anterior` e `player_avancar`. Em falha (fila, histórico ou avanço vazios), mostram mensagem e o estado continua o mesmo.
+- **Salvar (10):** `biblioteca_salvar(biblioteca, "data/biblioteca.txt")`; informa sucesso ou erro. Reativa o salvamento automático ao sair.
+- **Carregar (11):** caminho digitado (Enter = arquivo padrão).
+  - **Sucesso:** biblioteca e player substituídos por novos; fila, histórico, avanço e atual ficam vazios.
+  - **Falha** (arquivo inexistente, linha inválida, falha de memória): mensagem "Sessao atual preservada"; biblioteca, atual, fila, histórico e avanço não mudam e não há vazamento.
+  - **Ordem:** carregar nova → criar player novo → destruir player antigo → destruir biblioteca antiga.
+- **Sair (0) / EOF:** salva (se permitido), destrói o player e depois a biblioteca.
+- **Opção inválida:** mensagem e volta ao menu; o programa não encerra.
+
+### Distinção de IDs duplicados
+O id **não** é chave única: a biblioteca e o arquivo M10 aceitam e preservam duplicatas, na ordem. A identificação sem ambiguidade é a **posição** na biblioteca (1 a n), usada por reproduzir e enfileirar. Internamente, o player guarda o **endereço** da música, então duas músicas com o mesmo id são objetos diferentes.
+
+### Teste de integração (`missoes/M11/test_m11.c`)
+- **Cenário do kit (T50):** A, B, C; reproduzir A; enfileirar B e C; próximo → B; anterior → A; próxima continua C; avançar → B; anterior → A; próximo → C; avançar falha; fila vazia; salvar; destruir player e biblioteca; carregar; conferir campos e ordem; player novo vazio.
+- **Teste próprio (T51, `teste_proprio_sessao_preservada`):** carregar arquivo com linha inválida devolve `NULL` e não altera biblioteca nem player; duas músicas com o mesmo id (7) sobrevivem a salvar/carregar, na mesma ordem.
