@@ -134,7 +134,7 @@
   - *Por que fila e histórico não vão para o arquivo?* São estado da sessão, com referências emprestadas; o arquivo guarda só a biblioteca.
   - *Por que destruir o player antes da biblioteca?* Assim nenhuma estrutura viva aponta para músicas já liberadas, mesmo que o player não as acesse ao ser destruído.
 - **Verificação (André):** itens do `missoes/M11/CHECKLIST.md`, `make test`, `make test_missoes`, `make test_m11`, `make test_m11_san`, as duas execuções e o teste manual com arquivo inválido, registrados em `docs/evidencias-m11.md`.
-- **Evidências de testes:** comandos, resultados esperados e obtidos em `docs/evidencias-m11.md` e nos casos T50 a T58 de `docs/relatorio-testes.md`.
+- **Evidências de testes:** `make test` -> 4 testes OK; `make test_missoes` -> M02 a M11 aprovadas; `make test_m11` -> `M11: integracao aprovada`; `make test_m11_san` -> sem diagnósticos; duas execuções -> 2ª execução recuperou as 4 músicas na mesma ordem; arquivo inválido -> `Sessao atual preservada`. Detalhes em `docs/evidencias-m11.md` e saída completa em `docs/evidencias/saida-testes-m11.txt`.
 - **Controle de versão:** checkpoint "Checkpoint: instalação kit M11" (db54d9b); commits "M11: aplicacao com menu integrando biblioteca, player e persistencia" (41390d5), "M11: teste proprio de sessao preservada e ids duplicados" (a807e24) e commit de documentação.
 - **Pendências:** o teste próprio está dentro de `missoes/M11/test_m11.c` (arquivo do kit); avaliar movê-lo para um arquivo separado e restaurar o original. Ver também a pendência de ASan/Valgrind da M10.
 - **Próxima ação:** Apresentação M12 (09/12).
