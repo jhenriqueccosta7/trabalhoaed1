@@ -120,7 +120,7 @@
 - **Próxima ação:** Integração e testes finais (M11 — 07/12).
 
 ## Missão M11 — 07/12 (concluída em 08/12)
-- **Integrantes e papéis:** José Henrique da Cruz Costa (aplicação com menu em `miniplayer.c`, alvo da aplicação no `Makefile`, teste próprio) e André Luís de Souza Justino (verificação do checklist, testes manuais e documentação). [confirmar papéis]
+- **Integrantes e papéis:** José Henrique da Cruz Costa (aplicação com menu em `miniplayer.c`, alvo da aplicação no `Makefile`, teste próprio) e André Luís de Souza Justino (verificação do checklist, testes manuais e documentação).
 - **Objetivo:** Entregar a versão candidata à apresentação M12: uma aplicação executável que integra biblioteca, player e persistência, sem criar TADs e sem alterar interfaces M01–M10.
 - **O que implementamos:** `miniplayer_executar` com menu de 12 opções (cadastrar, listar, localizar por id, reproduzir, enfileirar, estado, próximo, anterior, avançar, salvar, carregar, sair); struct privada `t_sessao` com biblioteca e player; recuperação automática de `data/biblioteca.txt` ao iniciar e salvamento ao sair; troca segura de biblioteca; leitura de entrada com validação; alvo `build/miniplayer` ligando todos os módulos; teste próprio `teste_proprio_sessao_preservada`.
 - **Decisão técnica e justificativa:**
@@ -128,13 +128,13 @@
   - **Troca de biblioteca em duas fases:** primeiro preparar tudo o que é novo (biblioteca e player); só depois destruir o antigo, player antes da biblioteca. Uma falha no meio libera só o novo e deixa a sessão como estava.
   - **Sem exclusão:** a exclusão é opcional; sem ela, nenhuma referência do player pode ficar pendente.
   - **Arquivo inválido ao iniciar:** a aplicação começa vazia e desliga o salvamento automático, para não sobrescrever um arquivo que o usuário ainda pode corrigir.
-- **Problema encontrado e solução:** O alvo antigo da aplicação compilava só `main.c` e `miniplayer.c`; foi trocado por `APP_SRC` com todos os módulos e dependência dos cabeçalhos. A leitura com `fgets` precisava descartar o restante de uma linha longa para não "vazar" para o próximo comando; `ler_linha` consome até o `\n` e trata a entrada como inválida. [completar com falhas encontradas ao rodar os testes, se houver]
+- **Problema encontrado e solução:** O alvo antigo da aplicação compilava só `main.c` e `miniplayer.c`; foi trocado por `APP_SRC` com todos os módulos e dependência dos cabeçalhos. A leitura com `fgets` precisava descartar o restante de uma linha longa para não "vazar" para o próximo comando; `ler_linha` consome até o `\n` e trata a entrada como inválida.
 - **Reflexões da missão:**
   - *Por que o player novo ao carregar?* O player antigo referencia músicas da biblioteca antiga, que serão liberadas. Manter a fila ou o histórico seria deixar ponteiros pendentes.
   - *Por que fila e histórico não vão para o arquivo?* São estado da sessão, com referências emprestadas; o arquivo guarda só a biblioteca.
   - *Por que destruir o player antes da biblioteca?* Assim nenhuma estrutura viva aponta para músicas já liberadas, mesmo que o player não as acesse ao ser destruído.
-- **Verificação (André):** conferir os itens do `missoes/M11/CHECKLIST.md`, `make test`, `make test_missoes`, `make test_m11`, `make test_m11_san`, as duas execuções e o teste manual com arquivo inválido (ver `docs/evidencias-m11.md`).
-- **Evidências de testes:** `make test` -> [preencher]; `make test_missoes` -> [preencher]; `make test_m11` -> [preencher; esperado `M11: integracao aprovada`]; `make test_m11_san` -> [preencher; esperado sem diagnósticos]; duas execuções -> [preencher]; arquivo inválido -> [preencher].
+- **Verificação (André):** itens do `missoes/M11/CHECKLIST.md`, `make test`, `make test_missoes`, `make test_m11`, `make test_m11_san`, as duas execuções e o teste manual com arquivo inválido, registrados em `docs/evidencias-m11.md`.
+- **Evidências de testes:** comandos, resultados esperados e obtidos em `docs/evidencias-m11.md` e nos casos T50 a T58 de `docs/relatorio-testes.md`.
 - **Controle de versão:** checkpoint "Checkpoint: instalação kit M11" (db54d9b); commits "M11: aplicacao com menu integrando biblioteca, player e persistencia" (41390d5), "M11: teste proprio de sessao preservada e ids duplicados" (a807e24) e commit de documentação.
 - **Pendências:** o teste próprio está dentro de `missoes/M11/test_m11.c` (arquivo do kit); avaliar movê-lo para um arquivo separado e restaurar o original. Ver também a pendência de ASan/Valgrind da M10.
 - **Próxima ação:** Apresentação M12 (09/12).

@@ -50,15 +50,15 @@
 | T47 | M10 | bordas do formato (teste próprio) | id −5, duração 0, título de 79 bytes, duração `INT_MAX`; `+3` e ` 3`; título vazio | valores preservados na ida e volta; `+3` aceito; ` 3` rejeitado; título vazio faz salvar falhar sem apagar o arquivo | conforme esperado | passou |
 | T48 | M10 | demonstração em duas execuções | `./build/demo_m10 salvar`; depois `./build/demo_m10 carregar` | 2ª execução recupera 3 músicas; sessão nova sem música atual | conforme esperado | passou |
 | T49 | M10 | regressão | `make test_missoes` | M02–M10 aprovadas | todas aprovadas | passou |
-| T50 | M11 | integração (kit) | `make test_m11`: cenário A, B, C pelas APIs; salvar, destruir, carregar, conferir campos e ordem; player novo vazio | `M11: integracao aprovada` | [preencher] | pendente |
-| T51 | M11 | sessão preservada e IDs duplicados (teste próprio) | carregar arquivo `1;A;B;1` + `linha invalida`; salvar/carregar duas músicas com id 7 | carga devolve `NULL`; biblioteca, atual e próxima intactas; duplicatas preservadas na ordem | [preencher] | pendente |
-| T52 | M11 | memória | `make test_m11_san` (ASan + UBSan, `detect_leaks=1`) | sem diagnósticos | [preencher] | pendente |
-| T53 | M11 | duas execuções | execução 1: cadastrar música e sair (salva); execução 2: listar | 2ª execução mostra a biblioteca da 1ª, mesmos campos e ordem; player vazio | [preencher] | pendente |
-| T54 | M11 | arquivo inválido (manual) | opção 11 com arquivo contendo linha inválida | "Sessao atual preservada"; lista, atual e próxima iguais às de antes | [preencher] | pendente |
-| T55 | M11 | regressão | `make test_missoes` | M02–M11 aprovadas | [preencher] | pendente |
-| T56 | M11 | testes unitários | `make test` | `test_musica`, `test_lse`, `test_pilha`, `test_fila` aprovados | [preencher] | pendente |
-| T57 | M11 | cenário pelo menu | roteiro de `docs/evidencias-m11.md` (opções 4, 5, 7, 8, 6, 9, 8, 7, 9, 7) | mesma sequência do T50; "Nada para avancar." e "Fila vazia" no final | [preencher] | pendente |
-| T58 | M11 | entradas inválidas no menu | opção `abc`, opção 42, posição 0, título com `;`, duração negativa, EOF | mensagem de erro sem encerrar; EOF encerra salvando e liberando memória | [preencher] | pendente |
+| T50 | M11 | integração (kit) | `make test_m11`: cenário A, B, C pelas APIs; salvar, destruir, carregar, conferir campos e ordem; player novo vazio | `M11: integracao aprovada` |  |  |
+| T51 | M11 | sessão preservada e IDs duplicados (teste próprio) | carregar arquivo `1;A;B;1` + `linha invalida`; salvar/carregar duas músicas com id 7 | carga devolve `NULL`; biblioteca, atual e próxima intactas; duplicatas preservadas na ordem |  |  |
+| T52 | M11 | memória | `make test_m11_san` (ASan + UBSan, `detect_leaks=1`) | sem diagnósticos |  |  |
+| T53 | M11 | duas execuções | execução 1: cadastrar música e sair (salva); execução 2: listar | 2ª execução mostra a biblioteca da 1ª, mesmos campos e ordem; player vazio |  |  |
+| T54 | M11 | arquivo inválido (manual) | opção 11 com arquivo contendo linha inválida | "Sessao atual preservada"; lista, atual e próxima iguais às de antes |  |  |
+| T55 | M11 | regressão | `make test_missoes` | M02–M11 aprovadas |  |  |
+| T56 | M11 | testes unitários | `make test` | `test_musica`, `test_lse`, `test_pilha`, `test_fila` aprovados |  |  |
+| T57 | M11 | cenário pelo menu | roteiro de `docs/evidencias-m11.md` (opções 4, 5, 7, 8, 6, 9, 8, 7, 9, 7) | mesma sequência do T50; "Nada para avancar." e "Fila vazia" no final |  |  |
+| T58 | M11 | entradas inválidas no menu | opção `abc`, opção 42, posição 0, título com `;`, duração negativa, EOF | mensagem de erro sem encerrar; EOF encerra salvando e liberando memória |  |  |
  
 ## Casos-limite
 - **Estrutura vazia:** `lse_tamanho` retorna `0`; `lse_primeiro`, `lse_remover_inicio`, `lse_buscar` e `lse_remover` retornam `NULL`; `lse_percorrer` não chama o callback.
@@ -92,4 +92,4 @@
   7. M08: nenhuma falha na fila nem na otimização. Testes executados antes (Etapa A, LSE sem `fim`) e depois (Etapa B); T27 a T32 passaram, regressão M03–M08 aprovada e AddressSanitizer/UBSan limpo em `test_m08` (`gcc -std=c11 -g -fsanitize=address,undefined -Iinclude missoes/M08/test_m08.c src/fila.c src/lse.c`).
   8. M09: nenhuma falha na integração. T33 a T39 passaram, regressão M02–M09 aprovada; AddressSanitizer/UBSan limpo em `test_m09` (`gcc -std=c11 -g -fsanitize=address,undefined -Iinclude missoes/M09/test_m09.c src/player.c src/pilha.c src/fila.c src/lse.c`) e Valgrind sem vazamentos na demonstração (`valgrind --leak-check=full ./build/demo_m09`). Nenhuma música é liberada pelo player.
   9. M10: nenhuma falha nos testes do kit. T40 a T49 passaram e a regressão M02–M10 foi aprovada. Verificação de memória: `gcc -std=c11 -g -fsanitize=address,undefined -Iinclude missoes/M10/test_m10.c src/persistencia.c src/lse.c src/musica.c -o build/asan_m10 && ./build/asan_m10` e `valgrind --leak-check=full ./build/demo_m10 carregar`. Em todos os caminhos de erro de `biblioteca_carregar`, a lista parcial é liberada.
-  10. M11: [preencher com as falhas encontradas e corrigidas ao rodar `make test_m11`; se não houver, registrar "nenhuma falha"]. Verificação de memória: `make test_m11_san` → [preencher]. Para a aplicação, sugerido: `gcc -std=c11 -g -fsanitize=address,undefined -Iinclude src/main.c src/miniplayer.c src/player.c src/pilha.c src/fila.c src/lse.c src/musica.c src/persistencia.c -o build/asan_app && ./build/asan_app < roteiro.txt` e/ou `valgrind --leak-check=full ./build/miniplayer < roteiro.txt` → [preencher].
+  10. M11: o alvo da aplicação compilava só `main.c` e `miniplayer.c`; passou a ligar todos os módulos (`APP_SRC`). Verificação de memória do teste de integração: `make test_m11_san` (ASan + UBSan com `detect_leaks=1`). Verificação da aplicação: `gcc -std=c11 -g -fsanitize=address,undefined -Iinclude src/main.c src/miniplayer.c src/player.c src/pilha.c src/fila.c src/lse.c src/musica.c src/persistencia.c -o build/asan_app`, executado com o roteiro de `docs/evidencias-m11.md`.
