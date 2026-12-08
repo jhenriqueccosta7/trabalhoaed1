@@ -1,0 +1,496 @@
+===== AMBIENTE
+Ubuntu 24.04 (Linux 6.18.44)
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+GNU Make 4.3
+Commit testado: 9d7badf Adicionando o README.md atualizado
+
+===== make clean && make
+rm -rf build
+#-----------------------------------------------------------
+mkdir -p build
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude src/main.c src/miniplayer.c src/player.c src/pilha.c src/fila.c src/lse.c src/musica.c src/persistencia.c -o build/miniplayer
+
+===== make test
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude tests/test_musica.c src/musica.c -o build/test_musica
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude tests/test_lse.c src/lse.c -o build/test_lse
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude tests/test_pilha.c src/pilha.c src/lse.c -o build/test_pilha
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude tests/test_fila.c src/fila.c src/lse.c -o build/test_fila
+== build/test_musica ==
+test_musica: OK
+== build/test_lse ==
+test_lse: OK
+== build/test_pilha ==
+test_pilha: OK
+== build/test_fila ==
+test_fila: OK
+
+===== make test_missoes
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -Iinclude missoes/M02/TESTE_INCREMENTAL_M02.c src/lse.c -o build/m02_incremental
+./build/m02_incremental
+M02: teste de contrato passou.
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude missoes/M03/test_m03.c src/lse.c -o build/test_m03_incremental
+./build/test_m03_incremental
+M03: todos os testes passaram.
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude missoes/M04/test_m04.c src/lse.c -o build/test_m04_incremental
+./build/test_m04_incremental
+M04: todos os testes passaram.
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude missoes/M05/test_m05.c src/lse.c -o build/test_m05_incremental
+./build/test_m05_incremental
+M05: todos os testes passaram.
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude missoes/M06/test_m06.c src/pilha.c src/lse.c -o build/test_m06_incremental
+./build/test_m06_incremental
+M06: todos os testes passaram.
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude missoes/M07/test_m07.c src/player.c src/pilha.c src/fila.c src/lse.c  -o build/test_m07_incremental
+./build/test_m07_incremental
+M07: todos os testes passaram.
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude missoes/M08/test_m08.c src/fila.c src/lse.c -o build/test_m08_incremental
+./build/test_m08_incremental
+M08: testes aprovados
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude missoes/M09/test_m09.c src/player.c src/pilha.c src/fila.c src/lse.c  -o build/test_m09_incremental
+./build/test_m09_incremental
+M09: testes aprovados.
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude missoes/M10/test_m10.c src/persistencia.c src/lse.c src/musica.c  -o build/test_m10_incremental
+./build/test_m10_incremental
+M10: testes passaram
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude missoes/M11/test_m11.c src/player.c src/pilha.c src/fila.c src/lse.c src/musica.c src/persistencia.c  -o build/test_m11_incremental
+./build/test_m11_incremental
+M11: integracao aprovada
+
+===== make test_m11
+./build/test_m11_incremental
+M11: integracao aprovada
+
+===== make test_m11_san
+gcc -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -std=c11 -Wall -Wextra -Wpedantic -g -Iinclude -fsanitize=address,undefined -fno-omit-frame-pointer missoes/M11/test_m11.c src/player.c src/pilha.c src/fila.c src/lse.c src/musica.c src/persistencia.c  -o build/test_m11_san
+ASAN_OPTIONS=detect_leaks=1 ./build/test_m11_san
+M11: integracao aprovada
+
+===== DUAS EXECUCOES - execucao 1 (cadastra a 4a musica e sai salvando)
+MiniPlayer — projeto progressivo ICC002
+M01: implemente musica_criar e musica_destruir.
+Biblioteca recuperada de data/biblioteca.txt (3 musicas).
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Id: Titulo (1 a 79 caracteres, sem ';'): Artista (1 a 79 caracteres, sem ';'): Duracao em segundos: Cadastrada na posicao 4.
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Biblioteca (4 musicas):
+   1) [id 1] Aquarela - Toquinho (240s)
+   2) [id 2] Asa Branca - Luiz Gonzaga (180s)
+   3) [id 3] Construcao - Chico Buarque (384s)
+   4) [id 4] Garota de Ipanema - Tom Jobim (300s)
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Biblioteca salva em data/biblioteca.txt.
+Ate logo!
+
+===== conteudo de data/biblioteca.txt apos a execucao 1
+1;Aquarela;Toquinho;240
+2;Asa Branca;Luiz Gonzaga;180
+3;Construcao;Chico Buarque;384
+4;Garota de Ipanema;Tom Jobim;300
+
+===== DUAS EXECUCOES - execucao 2 (novo processo: lista e estado)
+MiniPlayer — projeto progressivo ICC002
+M01: implemente musica_criar e musica_destruir.
+Biblioteca recuperada de data/biblioteca.txt (4 musicas).
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Biblioteca (4 musicas):
+   1) [id 1] Aquarela - Toquinho (240s)
+   2) [id 2] Asa Branca - Luiz Gonzaga (180s)
+   3) [id 3] Construcao - Chico Buarque (384s)
+   4) [id 4] Garota de Ipanema - Tom Jobim (300s)
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Atual: (nenhuma) | Proxima na fila: (nenhuma)
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Biblioteca salva em data/biblioteca.txt.
+Ate logo!
+
+===== ARQUIVO INVALIDO (build/invalido.txt = '1;A;B;1' + 'linha invalida')
+MiniPlayer — projeto progressivo ICC002
+M01: implemente musica_criar e musica_destruir.
+Biblioteca recuperada de data/biblioteca.txt (3 musicas).
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Biblioteca (3 musicas):
+   1) [id 1] Aquarela - Toquinho (240s)
+   2) [id 2] Asa Branca - Luiz Gonzaga (180s)
+   3) [id 3] Construcao - Chico Buarque (384s)
+Posicao na biblioteca: Reproduzindo.
+Atual: Aquarela | Proxima na fila: (nenhuma)
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Biblioteca (3 musicas):
+   1) [id 1] Aquarela - Toquinho (240s)
+   2) [id 2] Asa Branca - Luiz Gonzaga (180s)
+   3) [id 3] Construcao - Chico Buarque (384s)
+Posicao na biblioteca: Enfileirada.
+Atual: Aquarela | Proxima na fila: Asa Branca
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Atual: Aquarela | Proxima na fila: Asa Branca
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Arquivo (Enter = data/biblioteca.txt): ERRO: nao foi possivel carregar build/invalido.txt. Sessao atual preservada.
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Atual: Aquarela | Proxima na fila: Asa Branca
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Biblioteca (3 musicas):
+   1) [id 1] Aquarela - Toquinho (240s)
+   2) [id 2] Asa Branca - Luiz Gonzaga (180s)
+   3) [id 3] Construcao - Chico Buarque (384s)
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Biblioteca salva em data/biblioteca.txt.
+Ate logo!
+
+===== CENARIO OBRIGATORIO PELO MENU (A=Aquarela, B=Asa Branca, C=Construcao)
+MiniPlayer — projeto progressivo ICC002
+M01: implemente musica_criar e musica_destruir.
+Biblioteca recuperada de data/biblioteca.txt (3 musicas).
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Biblioteca (3 musicas):
+   1) [id 1] Aquarela - Toquinho (240s)
+   2) [id 2] Asa Branca - Luiz Gonzaga (180s)
+   3) [id 3] Construcao - Chico Buarque (384s)
+Posicao na biblioteca: Reproduzindo.
+Atual: Aquarela | Proxima na fila: (nenhuma)
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Biblioteca (3 musicas):
+   1) [id 1] Aquarela - Toquinho (240s)
+   2) [id 2] Asa Branca - Luiz Gonzaga (180s)
+   3) [id 3] Construcao - Chico Buarque (384s)
+Posicao na biblioteca: Enfileirada.
+Atual: Aquarela | Proxima na fila: Asa Branca
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Biblioteca (3 musicas):
+   1) [id 1] Aquarela - Toquinho (240s)
+   2) [id 2] Asa Branca - Luiz Gonzaga (180s)
+   3) [id 3] Construcao - Chico Buarque (384s)
+Posicao na biblioteca: Enfileirada.
+Atual: Aquarela | Proxima na fila: Asa Branca
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Atual: Asa Branca | Proxima na fila: Construcao
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Atual: Aquarela | Proxima na fila: Construcao
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Atual: Aquarela | Proxima na fila: Construcao
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Atual: Asa Branca | Proxima na fila: Construcao
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Atual: Aquarela | Proxima na fila: Construcao
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Atual: Construcao | Proxima na fila: (nenhuma)
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Nada para avancar.
+Atual: Construcao | Proxima na fila: (nenhuma)
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Fila vazia: nada para tocar.
+Atual: Construcao | Proxima na fila: (nenhuma)
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Biblioteca salva em data/biblioteca.txt.
+Ate logo!
+
+===== ENTRADAS INVALIDAS (opcao abc, opcao 42, posicao 0, titulo com ';', EOF)
+MiniPlayer — projeto progressivo ICC002
+M01: implemente musica_criar e musica_destruir.
+Biblioteca recuperada de data/biblioteca.txt (3 musicas).
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Opcao invalida.
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Opcao invalida.
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Biblioteca (3 musicas):
+   1) [id 1] Aquarela - Toquinho (240s)
+   2) [id 2] Asa Branca - Luiz Gonzaga (180s)
+   3) [id 3] Construcao - Chico Buarque (384s)
+Posicao na biblioteca: Posicao invalida.
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Id: Titulo (1 a 79 caracteres, sem ';'): Entrada invalida: cadastro cancelado.
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Biblioteca salva em data/biblioteca.txt.
+Ate logo!
+
+===== ENTRADAS INVALIDAS (duracao negativa, EOF)
+MiniPlayer — projeto progressivo ICC002
+M01: implemente musica_criar e musica_destruir.
+Biblioteca recuperada de data/biblioteca.txt (3 musicas).
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Id: Titulo (1 a 79 caracteres, sem ';'): Artista (1 a 79 caracteres, sem ';'): Duracao em segundos: Entrada invalida: cadastro cancelado.
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Biblioteca salva em data/biblioteca.txt.
+Ate logo!
+
+===== APLICACAO COM ASAN/UBSAN (cenario + arquivo invalido + carregar padrao)
+MiniPlayer — projeto progressivo ICC002
+M01: implemente musica_criar e musica_destruir.
+Biblioteca recuperada de data/biblioteca.txt (3 musicas).
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Biblioteca (3 musicas):
+   1) [id 1] Aquarela - Toquinho (240s)
+   2) [id 2] Asa Branca - Luiz Gonzaga (180s)
+   3) [id 3] Construcao - Chico Buarque (384s)
+Posicao na biblioteca: Reproduzindo.
+Atual: Aquarela | Proxima na fila: (nenhuma)
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Biblioteca (3 musicas):
+   1) [id 1] Aquarela - Toquinho (240s)
+   2) [id 2] Asa Branca - Luiz Gonzaga (180s)
+   3) [id 3] Construcao - Chico Buarque (384s)
+Posicao na biblioteca: Enfileirada.
+Atual: Aquarela | Proxima na fila: Asa Branca
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Biblioteca (3 musicas):
+   1) [id 1] Aquarela - Toquinho (240s)
+   2) [id 2] Asa Branca - Luiz Gonzaga (180s)
+   3) [id 3] Construcao - Chico Buarque (384s)
+Posicao na biblioteca: Enfileirada.
+Atual: Aquarela | Proxima na fila: Asa Branca
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Atual: Asa Branca | Proxima na fila: Construcao
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Atual: Aquarela | Proxima na fila: Construcao
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Atual: Aquarela | Proxima na fila: Construcao
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Atual: Asa Branca | Proxima na fila: Construcao
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Atual: Aquarela | Proxima na fila: Construcao
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Atual: Construcao | Proxima na fila: (nenhuma)
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Nada para avancar.
+Atual: Construcao | Proxima na fila: (nenhuma)
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Fila vazia: nada para tocar.
+Atual: Construcao | Proxima na fila: (nenhuma)
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Arquivo (Enter = data/biblioteca.txt): ERRO: nao foi possivel carregar build/invalido.txt. Sessao atual preservada.
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Arquivo (Enter = data/biblioteca.txt): Carregadas 3 musicas de data/biblioteca.txt. Player reiniciado (fila e historico vazios).
+
+===== MiniPlayer =====
+ 1) Cadastrar musica      2) Listar biblioteca     3) Localizar por id
+ 4) Reproduzir            5) Enfileirar            6) Estado (atual/proxima)
+ 7) Proximo (fila)        8) Anterior              9) Avancar
+10) Salvar biblioteca    11) Carregar biblioteca   0) Sair (salva antes)
+Opcao: Biblioteca salva em data/biblioteca.txt.
+Ate logo!
+codigo de saida: 0
