@@ -293,3 +293,27 @@ As operações da M07 foram preservadas sem mudança de assinatura. A representa
 - `player_reproduzir`: seleção direta **não** consome a fila (ex.: `limites`, `b` continua na frente após `player_reproduzir(p, &b)`).
 - `player_anterior` / `player_avancar`: navegam só pelas pilhas; a fila fica intacta.
 - `player_destruir`: libera histórico, avanço, fila e descritor com callback `NULL`; nenhuma música é liberada. Complexidade O(h + a + q).
+
+
+---
+
+## Contratos — Missão M10 (`include/persistencia.h`)
+Formato: uma música por linha, `id;titulo;artista;duracao`, na ordem da lista. Título e artista: 1 a 79 bytes, sem `;`, CR, LF ou NUL. `id` e `duracao` são `int` decimais (sinal opcional, sem espaços); `duracao >= 0`. Arquivo de 0 bytes = biblioteca vazia.
+
+### `int biblioteca_salvar(const t_lse *biblioteca, const char *caminho)`
+- **Pré-condições:** `biblioteca` contém apenas referências válidas a `t_musica` (sem cargas `NULL`). Defensiva para `biblioteca`/`caminho` `NULL` e caminho vazio.
+- **Pós-condições:** Em sucesso, o arquivo contém uma linha por música, na ordem da lista. A lista e as músicas não são modificadas. Se algum registro for inválido, o arquivo não é aberto (conteúdo anterior preservado).
+- **Valor de retorno:** `1` se todas as escritas e o `fclose` tiverem sucesso; `0` para argumento inválido, registro inválido, falha ao abrir ou erro de E/S (o arquivo pode ficar parcial nesse último caso).
+- **Memória:** Não aloca nem libera músicas.
+- **Invariantes preservadas:** todas as da LSE (a lista é só percorrida).
+- **Complexidade:** O(n); memória auxiliar O(1).
+- **Testes:** `test_m10` (`main`: T40, T41, T46) e `teste_proprio_bordas` (T47).
+
+### `t_lse *biblioteca_carregar(const char *caminho)`
+- **Pré-condições:** Nenhuma (defensiva).
+- **Pós-condições:** Em sucesso, devolve uma lista nova com as músicas na ordem do arquivo, inclusive duplicatas, sem truncar campos. Nenhuma biblioteca existente é alterada.
+- **Valor de retorno:** Nova lista (vazia para arquivo de 0 bytes); `NULL` para caminho `NULL` ou vazio, arquivo inexistente, qualquer linha inválida, linha longa, NUL embutido, erro de leitura/fechamento ou falha de alocação.
+- **Memória:** A lista devolvida é **dona** das músicas: o chamador libera com `lse_destruir(lista, musica_destruir)`. Em falha, tudo o que foi alocado é liberado antes de retornar.
+- **Invariantes preservadas:** a lista devolvida respeita todas as invariantes da LSE, inclusive as do ponteiro `fim`.
+- **Complexidade:** O(n); memória auxiliar O(1) além da lista.
+- **Testes:** `test_m10` (`main`: T40, T42 a T46) e `teste_proprio_bordas` (T47); `demo_m10` (T48).

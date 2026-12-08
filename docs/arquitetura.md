@@ -6,10 +6,13 @@
 | lse | Nós genéricos e encadeamento | biblioteca padrão |
 | pilha | Política LIFO | lse |
 | fila | Política FIFO | lse |
+| player | Música atual, histórico, avanço e fila de reprodução (M07/M09) | pilha, fila, musica |
+| persistencia | Salvar e carregar a biblioteca em arquivo texto (M10) | lse, musica, biblioteca padrão |
 | miniplayer | Simulação e integração | demais TADs |
  
 ## Diagrama de dependências
 MiniPlayer → (LSE, Pilha, Fila) → LSE → t_elem interno.
+Player → (Pilha, Fila) → LSE; Persistência → (LSE, Música) → arquivo texto (M10).
  
 ## Decisões técnicas
 - **Por que `void *`?** Permite que a LSE armazene qualquer tipo de dado (`t_musica`, `int`, etc.) sem duplicar o código de encadeamento e sem que `lse.c` precise incluir `musica.h`. A lista não conhece o tipo da carga; quem conhece é o chamador, que fornece os callbacks de comparação, visita e destruição.
@@ -143,3 +146,21 @@ MiniPlayer → (LSE, Pilha, Fila) → LSE → t_elem interno.
   | `player_destruir` | O(h + a + q), histórico, avanço e fila |
   Custos assumem `malloc`/`free` de custo constante.
 - **Limitação conhecida:** a exclusão de músicas da biblioteca não é tratada nesta missão; o chamador não deve excluir músicas referenciadas pelo player (atual, pilhas ou fila).
+
+
+## Missão M10 — Persistência da biblioteca
+- **Novo módulo:** `persistencia` (`include/persistencia.h` e `src/persistencia.c`), que depende de `lse` e `musica`. Ele usa apenas a API pública da LSE (`lse_percorrer`, `lse_criar`, `lse_inserir_fim`, `lse_destruir`) e não vê `t_elem`. `lse.h` e `player.h` não mudaram.
+- **Diagrama:** aplicação → persistência → (LSE, música); aplicação → player → (pilha, fila) → LSE. O arquivo guarda só a biblioteca.
+- **Formato textual:** uma música por linha, na ordem da lista, `id;titulo;artista;duracao`, sem cabeçalho. Exemplo em `data/biblioteca.txt`. Ponteiros, nós e structs binárias não são gravados.
+- **O que não é salvo:** música atual, histórico, avanço e fila. São estado da sessão com referências emprestadas.
+- **Salvar em dois percursos:** 1º percurso valida todos os registros sem abrir o arquivo; 2º abre com `"w"` e escreve com `fprintf`. O contexto (`FILE *` e indicador de erro) é privado e reinicializado a cada chamada; a solução é sequencial, não reentrante e não thread-safe. Erros de `fprintf`, `ferror` e `fclose` fazem o retorno ser `0`.
+- **Carregar:** leitura por caracteres (`fgetc`) com buffer de 256 bytes, que detecta linha longa e NUL embutido e aceita LF, CRLF e última linha sem quebra. Cada linha é dividida nos 4 campos sem perder campos vazios, validada e só então vira `musica_criar`. A nova lista é dona das músicas.
+- **Limpeza em falha:** música criada e não inserida → `musica_destruir`; qualquer erro → `fclose` e `lse_destruir(lista, musica_destruir)` antes de retornar `NULL`.
+- **Troca de sessão (`demo_m10.c`):** carregar a nova biblioteca → criar o novo player → só então destruir o player antigo e a biblioteca antiga. Se carregar ou criar falhar, a sessão antiga é preservada. Ao sair, salvar e destruir o player antes da biblioteca.
+- **Complexidade:**
+  | Operação | Tempo | Memória auxiliar |
+  |---|---|---|
+  | `biblioteca_salvar` | O(n) (dois percursos) | O(1) |
+  | `biblioteca_carregar` | O(n) (inserção no fim O(1) da M08) | O(1) além da lista carregada |
+  n = número de músicas, cada uma com tamanho limitado.
+- **Limitações conhecidas:** textos não podem conter `;`, CR, LF ou NUL nem passar de 79 bytes (não há escape); IDs repetidos são aceitos; erro de E/S durante a escrita pode deixar arquivo parcial.
