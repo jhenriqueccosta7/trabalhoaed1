@@ -7,7 +7,7 @@
 - [X] Sanitizadores executados; resultados registrados
 - [X] Player destruído antes da biblioteca
 - [X] README e quatro documentos atualizados
-- [ ] Commit e ensaio M12
+- [X] Commit e ensaio M12
 
 Observações:
 - Aplicação: `make` gera `build/miniplayer`, com menu de 12 opções (cadastrar, listar, localizar por id, reproduzir, enfileirar, estado, próximo, anterior, avançar, salvar, carregar e sair). O alvo liga `main`, `miniplayer`, `player`, `pilha`, `fila`, `lse`, `musica` e `persistencia`.

@@ -102,7 +102,7 @@
 - **Evidências de testes:** `make test_m09` -> `M09: testes aprovados.`; regressão `make test_missoes` -> M02 a M09 aprovadas; ASan/UBSan e Valgrind sem erros nem vazamentos.
 - **Controle de versão:** checkpoint antes da instalação da M09; commit "M09: integra fila ao player e adiciona demonstracao com biblioteca" (0814cfb); commit de documentação e checklist.
 - **Próxima ação:** Persistência da biblioteca em arquivos (M10).
-
+- **Ajuste no Makefile da M07:** ao colocar a fila dentro do player, a regressão da M07 falhou com `undefined reference to fila_criar`, porque a receita do teste da M07 não ligava `src/fila.c`. Acrescentamos `src/fila.c` e `include/fila.h` em `missoes/M07/Makefile.incremental` (commit 0814cfb). Nenhum assert nem caso de teste foi alterado.
 ## Missão M10 — 04/12 (concluída em 08/12)
 - **Integrantes e papéis:** José Henrique da Cruz Costa (implementação de `persistencia.c`, teste próprio e demonstração em duas execuções) e André Luís de Souza Justino (documentação da missão e verificação de todos os itens do checklist).
 - **Objetivo:** Salvar a biblioteca em arquivo textual e reconstruí-la em outra execução, sem gravar ponteiros, nós ou structs binárias e sem alterar as interfaces da LSE e do player.
